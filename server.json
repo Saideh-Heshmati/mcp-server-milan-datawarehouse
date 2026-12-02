@@ -1,0 +1,29 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-07-09/server.schema.json",
+  "name": "io.github.sahesh2003/mcp-server-milan-datawarehouse",
+  "description": "Read-only Snowflake MCP server with token-efficient TSV output",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/sahesh2003/mcp-server-milan-datawarehouse",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "mcp-server-milan-datawarehouse",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        { "name": "SNOWFLAKE_ACCOUNT", "isRequired": true },
+        { "name": "SNOWFLAKE_USER", "isRequired": true },
+        { "name": "SNOWFLAKE_PRIVATE_KEY_PATH", "isRequired": false, "isSecret": true },
+        { "name": "SNOWFLAKE_PASSWORD", "isRequired": false, "isSecret": true },
+        { "name": "SNOWFLAKE_ROLE", "isRequired": false },
+        { "name": "SNOWFLAKE_WAREHOUSE", "isRequired": false },
+        { "name": "ALLOWED_SCHEMAS", "isRequired": false }
+      ]
+    }
+  ]
+}

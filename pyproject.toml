@@ -1,0 +1,61 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mcp-server-milan-datawarehouse"
+version = "0.1.0"
+description = "Read-only Snowflake MCP server with token-efficient TSV output"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "sahesh2003", url = "https://github.com/sahesh2003" }]
+keywords = ["mcp", "snowflake", "data-warehouse", "llm", "claude"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Typing :: Typed",
+]
+dependencies = [
+    "mcp[cli]>=1.9.0,<2",
+    "snowflake-connector-python>=3.12.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "tiktoken>=0.7",
+]
+
+[project.scripts]
+mcp-server-milan-datawarehouse = "mcp_server_milan_datawarehouse.server:main"
+milan-dw = "mcp_server_milan_datawarehouse.server:main"
+
+[project.urls]
+Homepage = "https://github.com/sahesh2003/mcp-server-milan-datawarehouse"
+Issues = "https://github.com/sahesh2003/mcp-server-milan-datawarehouse/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mcp_server_milan_datawarehouse"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = false
+warn_unused_ignores = true
+ignore_missing_imports = true
