@@ -162,7 +162,7 @@ tables, and never at a schema containing PII.
 ## Development
 
 ```bash
-git clone https://github.com/sahesh2003/mcp-server-milan-datawarehouse
+git clone https://github.com/Saideh-Heshmati/mcp-server-milan-datawarehouse
 cd mcp-server-milan-datawarehouse
 pip install -e ".[dev]"
 pytest

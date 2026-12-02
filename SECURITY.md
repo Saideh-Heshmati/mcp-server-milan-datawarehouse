@@ -9,7 +9,7 @@ bug — please report it privately.
 ## Reporting
 
 Open a private security advisory on GitHub
-(https://github.com/sahesh2003/mcp-server-milan-datawarehouse/security/advisories/new)
+(https://github.com/Saideh-Heshmati/mcp-server-milan-datawarehouse/security/advisories/new)
 rather than a public issue. Expect an acknowledgement within a few days.
 
 ## What this project does and does not guarantee

@@ -9,7 +9,7 @@ description = "Read-only Snowflake MCP server with token-efficient TSV output"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
-authors = [{ name = "sahesh2003", url = "https://github.com/sahesh2003" }]
+authors = [{ name = "Saideh-Heshmati", url = "https://github.com/Saideh-Heshmati" }]
 keywords = ["mcp", "snowflake", "data-warehouse", "llm", "claude"]
 classifiers = [
     "Programming Language :: Python :: 3",
@@ -37,8 +37,8 @@ mcp-server-milan-datawarehouse = "mcp_server_milan_datawarehouse.server:main"
 milan-dw = "mcp_server_milan_datawarehouse.server:main"
 
 [project.urls]
-Homepage = "https://github.com/sahesh2003/mcp-server-milan-datawarehouse"
-Issues = "https://github.com/sahesh2003/mcp-server-milan-datawarehouse/issues"
+Homepage = "https://github.com/Saideh-Heshmati/mcp-server-milan-datawarehouse"
+Issues = "https://github.com/Saideh-Heshmati/mcp-server-milan-datawarehouse/issues"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/mcp_server_milan_datawarehouse"]
