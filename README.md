@@ -15,7 +15,7 @@ called. This one does the opposite:
 
 | Decision | Effect |
 |---|---|
-| 4 tools, not 30 | A few hundred tokens of tool definitions per request, not thousands |
+| 4 tools, not 30 | **384 tokens** of tool definitions per request, measured — not thousands |
 | Schema discovered on demand (`search_schema`, `describe_table`) | No schema in the prompt at all |
 | TSV output instead of JSON | Keys are not repeated per row; typically 60–75% fewer output tokens |
 | 100-row default, continue via `RESULT_SCAN` | The query is not re-run to page; less compute and fewer tokens |
@@ -23,6 +23,9 @@ called. This one does the opposite:
 
 Run `python scripts/measure_tokens.py` to see the current cost of `tools/list` on your
 build. The budget is 1,200 tokens and `tests/test_tools.py` fails if it is exceeded.
+`tools/list` costs **384 tokens** on this build (4 tools, `o200k_base`). Re-run
+`python scripts/measure_tokens.py` to check your own build; the budget is 1,200 and
+`tests/test_tools.py` fails above it.
 
 ---
 
