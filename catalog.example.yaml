@@ -1,0 +1,47 @@
+# نمونهٔ کاتالوگ. فایل واقعی را با `python scripts/build_catalog.py --init` بساز.
+#
+# قاعدهٔ اصلی: توضیح‌ها را برای کسی بنویس که هیچ‌چیز از دیتابیس نمی‌داند.
+# «مبلغ» بد است؛ «مبلغ سفارش به ریال، بدون مالیات بر ارزش افزوده» خوب است.
+
+version: 1
+
+tables:
+  ANALYTICS.PUBLIC.FCT_ORDERS:
+    purpose: یک ردیف به ازای هر سفارش؛ منبع رسمی درآمد
+    grain: order_id
+    notes: سفارش‌های تستی با is_test = true را در همهٔ گزارش‌ها حذف کن
+    columns:
+      order_id: شناسه یکتای سفارش
+      customer_id: ارجاع به DIM_CUSTOMERS
+      amount_irr:
+        description: مبلغ سفارش، بدون مالیات
+        unit: ریال
+      status:
+        description: وضعیت نهایی سفارش
+        values: [paid, refunded, pending]
+      created_at:
+        description: زمان ثبت سفارش
+        unit: UTC
+      is_test: سفارش تستی؛ در گزارش‌ها فیلتر شود
+    examples:
+      - SELECT date_trunc('month', created_at) AS m, sum(amount_irr) FROM FCT_ORDERS WHERE status = 'paid' AND NOT is_test GROUP BY 1 ORDER BY 1
+
+  ANALYTICS.PUBLIC.DIM_CUSTOMERS:
+    purpose: یک ردیف به ازای هر مشتری، با آخرین وضعیت شناخته‌شده
+    grain: customer_id
+    columns:
+      customer_id: شناسه یکتای مشتری
+      full_name:
+        description: نام و نام خانوادگی
+        pii: true
+      city: شهر محل سکونت
+      created_at: زمان ثبت‌نام
+
+terms:
+  درآمد:
+    sql: FCT_ORDERS.amount_irr WHERE status = 'paid'
+    note: بدون مالیات، بدون سفارش تستی
+  مشتری فعال:
+    sql: مشتری با حداقل یک سفارش paid در ۹۰ روز گذشته
+  نرخ ریزش:
+    sql: نسبت مشتریانی که در ۱۸۰ روز گذشته سفارش نداده‌اند

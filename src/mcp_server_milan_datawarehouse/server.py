@@ -1,8 +1,9 @@
-"""The MCP server: four tools, all read-only.
+"""The MCP server: five tools, all read-only.
 
 Tool docstrings are the ``description`` field and are re-sent to the model on
 every request, so they are kept to one short sentence. Nothing dynamic (schema
 lists, dates, versions) belongs in them — that would invalidate prompt caching.
+The catalog map is the one exception: it is stable per install, so it caches.
 """
 
 from __future__ import annotations
@@ -13,20 +14,37 @@ from typing import Any
 
 from mcp.server.fastmcp import FastMCP
 
+from . import catalog as catalog_mod
 from . import snow
 from .format import rows_to_tsv
 from .guard import UnsafeQuery, validate_readonly_sql
 
-INSTRUCTIONS = (
-    "Read-only Snowflake access. Before writing SQL, call search_schema then "
-    "describe_table so you use real column names; never guess them. Select explicit "
-    "columns rather than SELECT *. For analytical questions aggregate in SQL with "
-    "GROUP BY instead of pulling raw rows. Results are TSV with a header line; NULL "
-    "is an empty cell. Long results are truncated — continue with fetch_more using "
-    "the cursor_id in the final # line instead of re-running the query."
+BASE_INSTRUCTIONS = (
+    "Read-only Snowflake access. For business terms, units, allowed values and "
+    "table purpose call lookup first — the team catalog already answers most "
+    "questions, so do not crawl the schema and do not guess column names. Use "
+    "search_schema and describe_table only when lookup has no match. Select "
+    "explicit columns rather than SELECT *. For analytical questions aggregate in "
+    "SQL with GROUP BY instead of pulling raw rows. Results are TSV with a header "
+    "line; NULL is an empty cell. Long results are truncated — continue with "
+    "fetch_more using the cursor_id in the final # line instead of re-running."
 )
 
-mcp = FastMCP("mcp-server-milan-datawarehouse", instructions=INSTRUCTIONS)
+_CATALOG = catalog_mod.load()
+
+
+def _instructions() -> str:
+    if not _CATALOG:
+        return BASE_INSTRUCTIONS
+    return (
+        BASE_INSTRUCTIONS
+        + "\n\nTeam catalog (table — purpose). Call lookup for columns, units and "
+        + "business terms:\n"
+        + _CATALOG.map_text()
+    )
+
+
+mcp = FastMCP("mcp-server-milan-datawarehouse", instructions=_instructions())
 
 _TABLE_RE = re.compile(r"^[A-Za-z0-9_$]+(\.[A-Za-z0-9_$]+){0,2}$")
 _COLUMNS_PER_TABLE = 6
@@ -76,6 +94,18 @@ def _resolve_table(table: str) -> tuple[str, str, str]:
         raise ValueError("set ALLOWED_SCHEMAS or pass DB.SCHEMA.TABLE")
     database, schema = pairs[0]
     return database, schema, parts[0]
+
+
+@mcp.tool()
+def lookup(term: str, limit: int = 5) -> str:
+    """Find a business term, table or column in the team catalog."""
+    if not _CATALOG:
+        return "no catalog configured; set CATALOG_PATH or run scripts/build_catalog.py"
+    try:
+        cap = max(1, min(int(limit or 5), 20))
+    except (TypeError, ValueError):
+        cap = 5
+    return _CATALOG.lookup(term, limit=cap)
 
 
 @mcp.tool()
@@ -138,7 +168,7 @@ def search_schema(query: str, limit: int = 15) -> str:
 
 @mcp.tool()
 def describe_table(table: str, sample_rows: int = 0) -> str:
-    """Columns of one table as TSV: name, type, nullable, comment."""
+    """Columns of one table as TSV, with the catalog's note, unit and values."""
     try:
         database, schema, name = _resolve_table(table)
         conn = snow.connection()
@@ -159,7 +189,27 @@ def describe_table(table: str, sample_rows: int = 0) -> str:
     if not rows:
         return f"error: {database}.{schema}.{name} not found or not in an allowed schema"
 
-    out = rows_to_tsv(["column", "type", "nullable", "comment"], rows)
+    doc = _CATALOG.table(f"{database}.{schema}.{name}")
+    head: list[str] = []
+    if doc is not None:
+        if doc.purpose:
+            head.append(f"# {doc.purpose}")
+        if doc.grain:
+            head.append(f"# grain: {doc.grain}")
+        if doc.notes:
+            head.append(f"# {doc.notes}")
+
+    enriched: list[tuple[Any, ...]] = []
+    for col_name, data_type, nullable, comment in rows:
+        entry = doc.columns.get(str(col_name).upper()) if doc else None
+        note = entry.render() if entry else (comment or "")
+        enriched.append((col_name, data_type, nullable, note))
+
+    out = rows_to_tsv(["column", "type", "nullable", "note"], enriched)
+    if head:
+        out = "\n".join(head) + "\n" + out
+    if doc is not None and doc.examples:
+        out += "\n\n# examples\n" + "\n".join(doc.examples)
 
     try:
         samples = max(0, min(int(sample_rows or 0), 5))

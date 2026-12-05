@@ -123,8 +123,34 @@ def test_describe_table(monkeypatch):
     rows = [("ORDER_ID", "NUMBER", "NO", "pk"), ("CITY", "TEXT", "YES", None)]
     stub(monkeypatch, rows, ["COLUMN_NAME", "DATA_TYPE", "IS_NULLABLE", "COMMENT"])
     out = server.describe_table("ANALYTICS.PUBLIC.ORDERS")
-    assert out.splitlines()[0] == "column\ttype\tnullable\tcomment"
+    assert out.splitlines()[0] == "column\ttype\tnullable\tnote"
     assert "ORDER_ID" in out
+
+
+def test_describe_table_prefers_catalog_note(monkeypatch):
+    from mcp_server_milan_datawarehouse import catalog as cat
+
+    doc = cat.parse(
+        {
+            "tables": {
+                "ANALYTICS.PUBLIC.ORDERS": {
+                    "purpose": "یک ردیف به ازای هر سفارش",
+                    "grain": "order_id",
+                    "columns": {"AMOUNT_IRR": {"description": "مبلغ", "unit": "ریال"}},
+                    "examples": ["SELECT 1"],
+                }
+            }
+        }
+    )
+    monkeypatch.setattr(server, "_CATALOG", doc)
+    rows = [("AMOUNT_IRR", "NUMBER", "NO", "db comment")]
+    stub(monkeypatch, rows, ["COLUMN_NAME", "DATA_TYPE", "IS_NULLABLE", "COMMENT"])
+    out = server.describe_table("ANALYTICS.PUBLIC.ORDERS")
+    assert "یک ردیف به ازای هر سفارش" in out
+    assert "grain: order_id" in out
+    assert "واحد: ریال" in out
+    assert "db comment" not in out
+    assert "# examples" in out
 
 
 def test_describe_table_rejects_injected_name(monkeypatch):

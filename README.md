@@ -15,15 +15,13 @@ called. This one does the opposite:
 
 | Decision | Effect |
 |---|---|
-| 4 tools, not 30 | **384 tokens** of tool definitions per request, measured — not thousands |
+| 5 tools, not 30 | **472 tokens** of tool definitions per request, measured — not thousands |
 | Schema discovered on demand (`search_schema`, `describe_table`) | No schema in the prompt at all |
 | TSV output instead of JSON | Keys are not repeated per row; typically 60–75% fewer output tokens |
 | 100-row default, continue via `RESULT_SCAN` | The query is not re-run to page; less compute and fewer tokens |
 | Static tool text | The prefix stays cacheable across turns |
 
-Run `python scripts/measure_tokens.py` to see the current cost of `tools/list` on your
-build. The budget is 1,200 tokens and `tests/test_tools.py` fails if it is exceeded.
-`tools/list` costs **384 tokens** on this build (4 tools, `o200k_base`). Re-run
+`tools/list` costs **472 tokens** on this build (5 tools, `o200k_base`). Re-run
 `python scripts/measure_tokens.py` to check your own build; the budget is 1,200 and
 `tests/test_tools.py` fails above it.
 
@@ -98,8 +96,9 @@ Key-pair is recommended: it survives MFA enforcement and cannot be replayed.
 
 | Tool | What it does |
 |---|---|
+| `lookup(term, limit=5)` | Finds a business term, table or column in the team catalog. |
 | `search_schema(query, limit=15)` | Finds tables/columns by name or comment. One line per table. |
-| `describe_table(table, sample_rows=0)` | Columns as TSV: name, type, nullable, comment. Optional ≤5 sample rows. |
+| `describe_table(table, sample_rows=0)` | Columns as TSV, enriched with the catalog's notes. Optional ≤5 sample rows. |
 | `run_query(sql, max_rows=100)` | Runs one read-only statement. Returns TSV. |
 | `fetch_more(cursor_id, offset=0, max_rows=100)` | Pages a truncated result via `RESULT_SCAN`. |
 
@@ -117,6 +116,54 @@ order_id	city	amount
 1002	Karaj	8300.5
 # truncated at 2 rows; fetch_more(cursor_id="01b2c3d4-...")
 ```
+
+---
+
+## The team catalog
+
+This is the part that makes the server cheap for people who did not build it. A new
+teammate's model should not have to discover a 200-table warehouse; the catalog tells
+it what each table is for, what a column's unit is, which rows to exclude, and what
+the business means by "revenue".
+
+```bash
+python scripts/build_catalog.py --init     # skeleton from INFORMATION_SCHEMA
+$EDITOR catalog.yaml                       # fill in purpose, units, gotchas, terms
+python scripts/build_catalog.py --check    # coverage report
+```
+
+`--init` never overwrites an existing file, so hand-written descriptions are safe.
+`--check` prints how many tables and columns still have no description — put it in CI
+and the number stays visible.
+
+```yaml
+tables:
+  ANALYTICS.PUBLIC.FCT_ORDERS:
+    purpose: یک ردیف به ازای هر سفارش؛ منبع رسمی درآمد
+    grain: order_id
+    notes: سفارش‌های تستی با is_test = true را حذف کن
+    columns:
+      amount_irr: { description: مبلغ بدون مالیات, unit: ریال }
+      status: { description: وضعیت, values: [paid, refunded, pending] }
+    examples:
+      - SELECT date_trunc('month', created_at), sum(amount_irr) FROM FCT_ORDERS WHERE status = 'paid' GROUP BY 1
+terms:
+  "درآمد": { sql: FCT_ORDERS.amount_irr WHERE status = 'paid', note: بدون مالیات }
+```
+
+Three things happen once the catalog exists:
+
+1. A capped map (one line per table, at most 40 tables and 2,000 characters) is
+   appended to the server instructions. It is stable between turns, so prompt caching
+   makes it nearly free after the first turn.
+2. `lookup` answers a business term in a few lines instead of a schema crawl.
+3. `describe_table` returns the human note, unit and allowed values next to each
+   column, plus any stored example query — which the model can adapt instead of
+   inventing SQL.
+
+Keep `catalog.yaml` in a **private** repository. The MCP server itself is generic;
+the catalog is your schema, your business terms, and your internal gotchas. That is
+the file that must not be published.
 
 ---
 

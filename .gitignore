@@ -13,6 +13,7 @@ __pycache__/
 .venv/
 venv/
 build/
+.check/
 dist/
 *.egg-info/
 .mypy_cache/
@@ -23,3 +24,4 @@ dist/
 .DS_Store
 .idea/
 .vscode/
+
