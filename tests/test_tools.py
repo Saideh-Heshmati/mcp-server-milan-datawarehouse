@@ -1,4 +1,4 @@
-"""Tool behaviour with a stubbed connector — no Snowflake account needed."""
+"""Tool behaviour with a stubbed connector — no SQL Server needed."""
 
 from __future__ import annotations
 
@@ -8,16 +8,13 @@ import pytest
 
 pytest.importorskip("mcp.server.fastmcp")
 
-from mcp_server_milan_datawarehouse import server, snow  # noqa: E402
-
-QUERY_ID = "01b2c3d4-0000-0000-0000-000000000001"
+from mcp_server_milan_datawarehouse import db, server  # noqa: E402
 
 
 class FakeCursor:
-    def __init__(self, rows, columns, query_id=QUERY_ID):
+    def __init__(self, rows, columns):
         self._rows = list(rows)
         self.description = [(name,) for name in columns]
-        self.sfqid = query_id
         self.executed: list[tuple[str, object]] = []
 
     def __enter__(self):
@@ -43,22 +40,24 @@ class FakeConnection:
     def cursor(self):
         return self._cursor
 
-    def is_closed(self):
-        return False
-
 
 @pytest.fixture(autouse=True)
 def clean_state(monkeypatch):
-    snow.reset_for_tests()
-    monkeypatch.setenv("ALLOWED_SCHEMAS", "ANALYTICS.PUBLIC")
+    db.reset_for_tests()
+    server._reset_cache()
+    monkeypatch.setenv("MSSQL_ALLOWED_DATABASES", "Datawarehouse")
+    monkeypatch.setenv("MSSQL_DATABASE", "Datawarehouse")
+    monkeypatch.setenv("MSSQL_SCHEMA", "dbo")
     monkeypatch.setenv("MAX_ROWS_HARD_CAP", "500")
+    monkeypatch.setenv("SCHEMA_CACHE_TTL", "300")
     yield
-    snow.reset_for_tests()
+    db.reset_for_tests()
+    server._reset_cache()
 
 
-def stub(monkeypatch, rows, columns, query_id=QUERY_ID):
-    cursor = FakeCursor(rows, columns, query_id)
-    monkeypatch.setattr(server.snow, "connection", lambda: FakeConnection(cursor))
+def stub(monkeypatch, rows, columns):
+    cursor = FakeCursor(rows, columns)
+    monkeypatch.setattr(server.db, "connection", lambda: FakeConnection(cursor))
     return cursor
 
 
@@ -76,6 +75,18 @@ def test_run_query_blocks_writes(monkeypatch):
     assert "read-only" in out
 
 
+def test_run_query_blocks_select_into(monkeypatch):
+    stub(monkeypatch, [], [])
+    out = server.run_query("SELECT * INTO copy_orders FROM orders")
+    assert out.startswith("error:")
+
+
+def test_run_query_blocks_exec(monkeypatch):
+    stub(monkeypatch, [], [])
+    out = server.run_query("EXEC sp_who")
+    assert out.startswith("error:")
+
+
 def test_run_query_without_truncation_adds_no_note(monkeypatch):
     stub(monkeypatch, [(i,) for i in range(5)], ["n"])
     out = server.run_query("SELECT n FROM t", max_rows=5)
@@ -86,9 +97,10 @@ def test_run_query_without_truncation_adds_no_note(monkeypatch):
 def test_run_query_truncation_reports_cursor(monkeypatch):
     stub(monkeypatch, [(i,) for i in range(6)], ["n"])
     out = server.run_query("SELECT n FROM t", max_rows=3)
-    assert out.splitlines()[-1].startswith("# truncated at 3 rows")
-    assert QUERY_ID in out
-    assert snow.is_known_query(QUERY_ID)
+    note = out.splitlines()[-1]
+    assert note.startswith("# truncated at 3 rows")
+    query_id = note.split('cursor_id="')[1].split('"')[0]
+    assert db.recall_query(query_id) == "SELECT n FROM t"
 
 
 def test_max_rows_is_clamped_by_hard_cap(monkeypatch):
@@ -98,18 +110,39 @@ def test_max_rows_is_clamped_by_hard_cap(monkeypatch):
     assert len(out.splitlines()) == 4  # header + 2 rows + note
 
 
-def test_fetch_more_uses_result_scan(monkeypatch):
-    cursor = stub(monkeypatch, [(i,) for i in range(3)], ["n"])
-    snow.remember_query(QUERY_ID)
-    out = server.fetch_more(QUERY_ID, offset=2, max_rows=2)
-    assert "RESULT_SCAN" in cursor.executed[0][0]
-    assert "OFFSET 2" in cursor.executed[0][0]
-    assert out.splitlines()[0] == "n"
+def test_fetch_more_reruns_and_skips(monkeypatch):
+    cursor = stub(monkeypatch, [(i,) for i in range(6)], ["n"])
+    query_id = db.remember_query("SELECT n FROM t ORDER BY n")
+    server.fetch_more(query_id, offset=2, max_rows=2)
+    sql, params = cursor.executed[0]
+    # The query is re-executed verbatim: SQL Server forbids ORDER BY in a derived table.
+    assert sql == "SELECT n FROM t ORDER BY n"
+    assert params is None
+
+
+def test_fetch_more_slices_the_right_window(monkeypatch):
+    rows = [(i,) for i in range(10)]
+    stub(monkeypatch, rows, ["n"])
+    query_id = db.remember_query("SELECT n FROM t")
+    out = server.fetch_more(query_id, offset=3, max_rows=2)
+    lines = out.splitlines()
+    assert lines[:3] == ["n", "3", "4"]
+    # Rows 5+ still exist, so the page must announce itself as truncated.
+    assert lines[3].startswith("# truncated at 2 rows")
+    assert "offset=5" in lines[3]
+
+
+def test_fetch_more_last_page_has_no_note(monkeypatch):
+    rows = [(i,) for i in range(5)]
+    stub(monkeypatch, rows, ["n"])
+    query_id = db.remember_query("SELECT n FROM t")
+    out = server.fetch_more(query_id, offset=3, max_rows=2)
+    assert out.splitlines() == ["n", "3", "4"]
 
 
 def test_fetch_more_rejects_unknown_cursor(monkeypatch):
     stub(monkeypatch, [], [])
-    out = server.fetch_more("deadbeef-0000")
+    out = server.fetch_more("deadbeef")
     assert out.startswith("error:")
 
 
@@ -120,11 +153,17 @@ def test_fetch_more_rejects_malformed_cursor(monkeypatch):
 
 
 def test_describe_table(monkeypatch):
-    rows = [("ORDER_ID", "NUMBER", "NO", "pk"), ("CITY", "TEXT", "YES", None)]
-    stub(monkeypatch, rows, ["COLUMN_NAME", "DATA_TYPE", "IS_NULLABLE", "COMMENT"])
-    out = server.describe_table("ANALYTICS.PUBLIC.ORDERS")
+    rows = [("order_id", "int", 0, "pk"), ("city", "varchar", 1, None)]
+    stub(monkeypatch, rows, ["name", "type", "is_nullable", "description"])
+    out = server.describe_table("Datawarehouse.dbo.orders")
     assert out.splitlines()[0] == "column\ttype\tnullable\tnote"
-    assert "ORDER_ID" in out
+    assert "order_id" in out
+
+
+def test_describe_table_uses_default_schema(monkeypatch):
+    cursor = stub(monkeypatch, [("a", "int", 0, None)], ["name", "type", "is_nullable", "description"])
+    server.describe_table("orders")
+    assert cursor.executed[0][1] == ("dbo.orders",)
 
 
 def test_describe_table_prefers_catalog_note(monkeypatch):
@@ -133,19 +172,19 @@ def test_describe_table_prefers_catalog_note(monkeypatch):
     doc = cat.parse(
         {
             "tables": {
-                "ANALYTICS.PUBLIC.ORDERS": {
+                "Datawarehouse.dbo.orders": {
                     "purpose": "یک ردیف به ازای هر سفارش",
                     "grain": "order_id",
-                    "columns": {"AMOUNT_IRR": {"description": "مبلغ", "unit": "ریال"}},
+                    "columns": {"amount_irr": {"description": "مبلغ", "unit": "ریال"}},
                     "examples": ["SELECT 1"],
                 }
             }
         }
     )
     monkeypatch.setattr(server, "_CATALOG", doc)
-    rows = [("AMOUNT_IRR", "NUMBER", "NO", "db comment")]
-    stub(monkeypatch, rows, ["COLUMN_NAME", "DATA_TYPE", "IS_NULLABLE", "COMMENT"])
-    out = server.describe_table("ANALYTICS.PUBLIC.ORDERS")
+    rows = [("amount_irr", "bigint", 0, "db comment")]
+    stub(monkeypatch, rows, ["name", "type", "is_nullable", "description"])
+    out = server.describe_table("Datawarehouse.dbo.orders")
     assert "یک ردیف به ازای هر سفارش" in out
     assert "grain: order_id" in out
     assert "واحد: ریال" in out
@@ -160,19 +199,34 @@ def test_describe_table_rejects_injected_name(monkeypatch):
 
 
 def test_search_schema_groups_columns_by_table(monkeypatch):
-    rows = [("ORDERS", "ORDER_ID", "NUMBER"), ("ORDERS", "CITY", "TEXT")]
-    stub(monkeypatch, rows, ["TABLE_NAME", "COLUMN_NAME", "DATA_TYPE"])
+    rows = [("dbo", "orders", "order_id", "int"), ("dbo", "orders", "city", "varchar")]
+    stub(monkeypatch, rows, ["schema", "table", "column", "type"])
     out = server.search_schema("ord")
-    assert out.splitlines()[0].startswith("ANALYTICS.PUBLIC.ORDERS\t")
+    assert out.splitlines()[0].startswith("Datawarehouse.dbo.orders\t")
     assert "order_id" in out
 
 
-def test_search_schema_needs_allowed_schemas(monkeypatch):
-    monkeypatch.delenv("ALLOWED_SCHEMAS")
-    monkeypatch.delenv("SNOWFLAKE_DATABASE", raising=False)
-    monkeypatch.delenv("SNOWFLAKE_SCHEMA", raising=False)
+def test_search_schema_needs_allowed_databases(monkeypatch):
+    monkeypatch.delenv("MSSQL_ALLOWED_DATABASES")
+    monkeypatch.delenv("MSSQL_DATABASE", raising=False)
     out = server.search_schema("orders")
     assert out.startswith("error:")
+
+
+def test_describe_table_is_cached(monkeypatch):
+    """The schema does not change between two questions; re-scanning is latency."""
+    cursor = stub(monkeypatch, [("a", "int", 0, None)], ["name", "type", "is_nullable", "description"])
+    server.describe_table("Datawarehouse.dbo.orders")
+    server.describe_table("Datawarehouse.dbo.orders")
+    assert len(cursor.executed) == 1
+
+
+def test_cache_can_be_disabled(monkeypatch):
+    monkeypatch.setenv("SCHEMA_CACHE_TTL", "0")
+    cursor = stub(monkeypatch, [("a", "int", 0, None)], ["name", "type", "is_nullable", "description"])
+    server.describe_table("Datawarehouse.dbo.orders")
+    server.describe_table("Datawarehouse.dbo.orders")
+    assert len(cursor.executed) == 2
 
 
 def test_tool_payload_fits_token_budget():

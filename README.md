@@ -1,13 +1,14 @@
 # mcp-server-milan-datawarehouse
 
-A read-only [MCP](https://modelcontextprotocol.io) server for Snowflake. It lets an
-LLM explore your warehouse schema and run `SELECT` queries — and nothing else.
+A read-only [MCP](https://modelcontextprotocol.io) server for SQL Server. It lets an
+LLM explore a data warehouse schema and run `SELECT` queries — and nothing else.
 
-Built for two things: **safety by default** and **low token cost**.
+Built for two things: **safety by default** and **low token cost**. It ships with a
+team data catalog so a new teammate's model does not have to crawl the schema.
 
 ---
 
-## Why another Snowflake MCP server
+## Why this exists
 
 Most database MCP servers dump the whole schema into the tool descriptions. That
 schema is then re-sent to the model on *every* request, whether or not a tool is
@@ -15,58 +16,47 @@ called. This one does the opposite:
 
 | Decision | Effect |
 |---|---|
-| 5 tools, not 30 | **472 tokens** of tool definitions per request, measured — not thousands |
-| Schema discovered on demand (`search_schema`, `describe_table`) | No schema in the prompt at all |
+| 5 tools, not 30 | **~470 tokens** of tool definitions per request, measured — not thousands |
+| Schema discovered on demand | No schema in the prompt at all |
 | TSV output instead of JSON | Keys are not repeated per row; typically 60–75% fewer output tokens |
-| 100-row default, continue via `RESULT_SCAN` | The query is not re-run to page; less compute and fewer tokens |
+| 100-row default, page with `fetch_more` | The client does not resend SQL to see more rows |
 | Static tool text | The prefix stays cacheable across turns |
 
-`tools/list` costs **472 tokens** on this build (5 tools, `o200k_base`). Re-run
-`python scripts/measure_tokens.py` to check your own build; the budget is 1,200 and
-`tests/test_tools.py` fails above it.
+Run `python scripts/measure_tokens.py` to see the current cost on your build. The
+budget is 1,200 tokens and `tests/test_tools.py` fails if it is exceeded.
 
 ---
 
 ## Install
 
 ```bash
-uvx mcp-server-milan-datawarehouse
+uv tool install "git+ssh://git@github.com/Saideh-Heshmati/mcp-server-milan-datawarehouse.git"
 ```
 
-or
-
-```bash
-pipx install mcp-server-milan-datawarehouse
-```
-
-Requires Python 3.11+.
+Requires Python 3.11+. For development, `pip install -e ".[dev]"`.
 
 ---
 
 ## Configure
 
-Everything comes from environment variables. Copy `.env.example` and fill it in.
+Copy `.env.example` to `.env` and fill it in. The server loads `.env` from the working
+directory on import; real environment variables always win, so a client config can
+override the file.
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `SNOWFLAKE_ACCOUNT` | yes | `<org>-<account>` |
-| `SNOWFLAKE_USER` | yes\* | login name of the read-only service user |
-| `SNOWFLAKE_PASSWORD` | \* | password, if not using key-pair |
-| `SNOWFLAKE_PRIVATE_KEY_PATH` | \* | path to `rsa_key.p8` (preferred) |
-| `SNOWFLAKE_PRIVATE_KEY_PASSPHRASE` | no | passphrase for the key |
-| `SNOWFLAKE_CONNECTION_NAME` | \* | reuse an entry from `~/.snowflake/connections.toml` |
-| `SNOWFLAKE_ROLE` | recommended | the read-only role |
-| `SNOWFLAKE_WAREHOUSE` | recommended | warehouse to run on |
-| `SNOWFLAKE_DATABASE` | recommended | default database |
-| `SNOWFLAKE_SCHEMA` | no | default schema |
-| `ALLOWED_SCHEMAS` | recommended | `DB.SCHEMA,DB.SCHEMA` allowlist |
+| `MSSQL_HOST` | yes | server address |
+| `MSSQL_PORT` | no | default `1433` |
+| `MSSQL_USER` | yes | SQL login |
+| `MSSQL_PASSWORD` | no | password |
+| `MSSQL_DATABASE` | recommended | default database |
+| `MSSQL_SCHEMA` | no | default schema (default `dbo`) |
+| `MSSQL_ALLOWED_DATABASES` | recommended | comma-separated allowlist |
+| `CATALOG_PATH` | recommended | path to `catalog.yaml` |
 | `MAX_ROWS_HARD_CAP` | no | ceiling for `max_rows` (default `500`) |
-| `STATEMENT_TIMEOUT` | no | seconds, set on every session (default `60`) |
+| `STATEMENT_TIMEOUT` | no | query timeout in seconds (default `60`) |
+| `SCHEMA_CACHE_TTL` | no | seconds to cache `sys.*` lookups (default `300`, `0` disables) |
 | `MCP_TRANSPORT` | no | `stdio` (default) or `streamable-http` |
-
-\* exactly one auth method is required: key-pair, password, or connection name.
-
-Key-pair is recommended: it survives MFA enforcement and cannot be replayed.
 
 ### Client config (Claude Desktop / Cursor)
 
@@ -74,21 +64,24 @@ Key-pair is recommended: it survives MFA enforcement and cannot be replayed.
 {
   "mcpServers": {
     "milan-dw": {
-      "command": "uvx",
-      "args": ["mcp-server-milan-datawarehouse"],
+      "command": "milan-dw",
       "env": {
-        "SNOWFLAKE_ACCOUNT": "myorg-myaccount",
-        "SNOWFLAKE_USER": "DW_MCP_READONLY",
-        "SNOWFLAKE_PRIVATE_KEY_PATH": "/Users/me/.snowflake/rsa_key.p8",
-        "SNOWFLAKE_ROLE": "DW_MCP_READONLY",
-        "SNOWFLAKE_WAREHOUSE": "COMPUTE_WH",
-        "SNOWFLAKE_DATABASE": "ANALYTICS",
-        "ALLOWED_SCHEMAS": "ANALYTICS.PUBLIC,ANALYTICS.MARTS"
+        "MSSQL_HOST": "37.32.10.86",
+        "MSSQL_PORT": "1434",
+        "MSSQL_USER": "your_login",
+        "MSSQL_PASSWORD": "...",
+        "MSSQL_DATABASE": "Datawarehouse",
+        "MSSQL_SCHEMA": "dbo",
+        "MSSQL_ALLOWED_DATABASES": "Datawarehouse",
+        "CATALOG_PATH": "C:\\Users\\You\\source\\repos\\mcp-server-milan-datawarehouse\\catalog.yaml"
       }
     }
   }
 }
 ```
+
+`CATALOG_PATH` must be absolute here: the client does not run the server from your
+project directory, so a relative path silently finds nothing.
 
 ---
 
@@ -97,24 +90,27 @@ Key-pair is recommended: it survives MFA enforcement and cannot be replayed.
 | Tool | What it does |
 |---|---|
 | `lookup(term, limit=5)` | Finds a business term, table or column in the team catalog. |
-| `search_schema(query, limit=15)` | Finds tables/columns by name or comment. One line per table. |
+| `search_schema(query, limit=15)` | Finds tables/columns by name. One line per table. |
 | `describe_table(table, sample_rows=0)` | Columns as TSV, enriched with the catalog's notes. Optional ≤5 sample rows. |
 | `run_query(sql, max_rows=100)` | Runs one read-only statement. Returns TSV. |
-| `fetch_more(cursor_id, offset=0, max_rows=100)` | Pages a truncated result via `RESULT_SCAN`. |
+| `fetch_more(cursor_id, offset=0, max_rows=100)` | Pages a truncated result. |
+
+Table names are `schema.table`, `database.schema.table`, or just `table` (which uses
+`MSSQL_SCHEMA`).
 
 ### Output contract
 
-One header line, then one row per line, tab-separated. `NULL` is an empty cell.
-Dates are ISO-8601, decimals keep at most 6 places, cells over 200 characters are
-truncated with `…`, columns that are entirely null are dropped. The executed SQL is
-never echoed back. When a result is cut, the last line starts with `#` and carries
-the `cursor_id` needed to continue.
+One header line, then one row per line, tab-separated. `NULL` is an empty cell. Dates
+are ISO-8601, decimals keep at most 6 places, cells over 200 characters are truncated
+with `…`, columns that are entirely null are dropped, `varbinary` becomes
+`<binary N bytes>`. The executed SQL is never echoed back. When a result is cut, the
+last line starts with `#` and carries the `cursor_id` needed to continue.
 
 ```
 order_id	city	amount
 1001	Tehran	12500
 1002	Karaj	8300.5
-# truncated at 2 rows; fetch_more(cursor_id="01b2c3d4-...")
+# truncated at 2 rows; fetch_more(cursor_id="9f2c...")
 ```
 
 ---
@@ -127,7 +123,7 @@ it what each table is for, what a column's unit is, which rows to exclude, and w
 the business means by "revenue".
 
 ```bash
-python scripts/build_catalog.py --init     # skeleton from INFORMATION_SCHEMA
+python scripts/build_catalog.py --init     # skeleton from sys.columns
 $EDITOR catalog.yaml                       # fill in purpose, units, gotchas, terms
 python scripts/build_catalog.py --check    # coverage report
 ```
@@ -138,17 +134,17 @@ and the number stays visible.
 
 ```yaml
 tables:
-  ANALYTICS.PUBLIC.FCT_ORDERS:
+  Datawarehouse.dbo.fact_orders:
     purpose: یک ردیف به ازای هر سفارش؛ منبع رسمی درآمد
     grain: order_id
-    notes: سفارش‌های تستی با is_test = true را حذف کن
+    notes: سفارش‌های تستی با is_test = 1 را حذف کن
     columns:
       amount_irr: { description: مبلغ بدون مالیات, unit: ریال }
       status: { description: وضعیت, values: [paid, refunded, pending] }
     examples:
-      - SELECT date_trunc('month', created_at), sum(amount_irr) FROM FCT_ORDERS WHERE status = 'paid' GROUP BY 1
+      - SELECT FORMAT(created_at, 'yyyy-MM') AS m, SUM(amount_irr) FROM dbo.fact_orders WHERE status = 'paid' GROUP BY FORMAT(created_at, 'yyyy-MM')
 terms:
-  "درآمد": { sql: FCT_ORDERS.amount_irr WHERE status = 'paid', note: بدون مالیات }
+  "درآمد": { sql: dbo.fact_orders.amount_irr WHERE status = 'paid', note: بدون مالیات }
 ```
 
 Three things happen once the catalog exists:
@@ -161,55 +157,63 @@ Three things happen once the catalog exists:
    column, plus any stored example query — which the model can adapt instead of
    inventing SQL.
 
-Keep `catalog.yaml` in a **private** repository. The MCP server itself is generic;
-the catalog is your schema, your business terms, and your internal gotchas. That is
-the file that must not be published.
+Keep `catalog.yaml` in a **private** repository. The server is generic; the catalog is
+your schema, your business terms, and your internal gotchas. That is the file that must
+not be published.
 
 ---
 
 ## Security model
 
-Two layers, and only the second one is a real boundary.
+Read this part carefully: **SQL Server has no session-level read-only mode.** Unlike
+MySQL's `SET SESSION TRANSACTION READ ONLY`, there is no switch that makes a connection
+refuse writes. So the boundary is entirely about permissions and the guard.
 
-**Layer 1 — the SQL guard** (`guard.py`). One statement only. Comments are stripped,
-string literals and quoted identifiers are masked before keyword scanning, and the
-statement must start with `SELECT`, `WITH`, `EXPLAIN`, `SHOW`, `DESCRIBE` or `DESC`.
-Anything containing `INSERT`, `UPDATE`, `DELETE`, `MERGE`, `CREATE`, `DROP`, `ALTER`,
-`TRUNCATE`, `GRANT`, `REVOKE`, `COPY`, `PUT`, `GET`, `CALL`, `USE`, `COMMIT` and
-friends is rejected. Every session also sets `STATEMENT_TIMEOUT_IN_SECONDS` and a
-`QUERY_TAG` so runaway queries and their origin are visible in `QUERY_HISTORY`.
-
-**Layer 2 — the role.** This is what actually protects your warehouse. Use a role
-that cannot write:
+**Layer 1 — the login's permissions. This is the real boundary.** Map the login to a
+role that can only read:
 
 ```sql
-CREATE ROLE DW_MCP_READONLY;
-GRANT USAGE ON WAREHOUSE COMPUTE_WH TO ROLE DW_MCP_READONLY;
-GRANT USAGE ON DATABASE ANALYTICS TO ROLE DW_MCP_READONLY;
-GRANT USAGE ON SCHEMA ANALYTICS.PUBLIC TO ROLE DW_MCP_READONLY;
-GRANT SELECT ON ALL TABLES IN SCHEMA ANALYTICS.PUBLIC TO ROLE DW_MCP_READONLY;
-GRANT SELECT ON FUTURE TABLES IN SCHEMA ANALYTICS.PUBLIC TO ROLE DW_MCP_READONLY;
-GRANT ROLE DW_MCP_READONLY TO USER DW_MCP_READONLY;
+CREATE LOGIN dw_mcp WITH PASSWORD = '...';
+USE Datawarehouse;
+CREATE USER dw_mcp FOR LOGIN dw_mcp;
+ALTER ROLE db_datareader ADD MEMBER dw_mcp;
 ```
 
-The guard is a guard rail for mistakes, not a sandbox. If you run this server with
-an account that can write, nothing here will stop it. Do not do that.
+`db_datareader` cannot write, cannot change schema, and cannot read other databases.
+Do not use `db_owner`, `sysadmin`, or an application account that can write. If you
+run this server with such an account, nothing in this repository will stop it.
 
-For the strongest posture, point the server at **secure views** instead of base
-tables, and never at a schema containing PII.
+**Layer 2 — the query timeout.** `STATEMENT_TIMEOUT` sets the driver query timeout, so
+a runaway `SELECT` is cancelled rather than pinning the server.
+
+**Layer 3 — the SQL guard** (`guard.py`). One statement only, comments stripped,
+literals and bracket/double-quote identifiers masked before keyword scanning, and the
+statement must start with `SELECT` or `WITH`. Blocked outright: `INSERT`, `UPDATE`,
+`DELETE`, `MERGE`, `CREATE`, `DROP`, `ALTER`, `TRUNCATE`, `GRANT`, `DENY`, `EXEC`,
+`DBCC`, `BACKUP`, `RESTORE`, `SHUTDOWN`, `KILL`, `WAITFOR`, `OPENROWSET`, `OPENQUERY`,
+`OPENDATASOURCE`, `INTO` (so `SELECT ... INTO new_table` cannot create a table), plus
+`xp_*` / `sp_*` names and `FOR XML`.
+
+For the strongest posture, expose views that exclude PII rather than base tables, and
+consider running against a read-only replica or an AlwaysOn secondary.
 
 ---
 
 ## Limits
 
-- Only objects created with unquoted (upper-case) identifiers are found; quoted
-  lower-case identifiers are not supported.
-- `INFORMATION_SCHEMA` is read per database, so `ALLOWED_SCHEMAS` must list every
-  database you want to search.
-- `fetch_more` works within Snowflake's result-retention window (24h by default).
+- `fetch_more` re-executes the query and skips rows, because SQL Server forbids
+  `ORDER BY` inside a derived table. For a large offset, add `OFFSET/FETCH` or a
+  `WHERE` filter to the query yourself instead of paging deep.
+- A paged result is held in the server's memory for one hour. Restarting the server
+  invalidates outstanding `cursor_id`s.
+- `describe_table` reads `sys.*` from the connected database; a three-part name reaches
+  another database only if the login is mapped into it.
 - No write path, by design. There is no plan to add one.
 
 ## Development
+
+> Targets the MCP Python SDK **1.x**. SDK 2.x renamed `FastMCP` to `MCPServer`, so the
+> dependency is pinned to `mcp[cli]>=1.9,<2`.
 
 ```bash
 git clone https://github.com/Saideh-Heshmati/mcp-server-milan-datawarehouse
@@ -219,7 +223,7 @@ pytest
 python scripts/measure_tokens.py
 ```
 
-Tests need no Snowflake account — the connector is stubbed.
+Tests need no database — the connector is stubbed.
 
 ## License
 

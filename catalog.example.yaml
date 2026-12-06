@@ -6,13 +6,13 @@
 version: 1
 
 tables:
-  ANALYTICS.PUBLIC.FCT_ORDERS:
+  Datawarehouse.dbo.fact_orders:
     purpose: یک ردیف به ازای هر سفارش؛ منبع رسمی درآمد
     grain: order_id
-    notes: سفارش‌های تستی با is_test = true را در همهٔ گزارش‌ها حذف کن
+    notes: سفارش‌های تستی با is_test = 1 را در همهٔ گزارش‌ها حذف کن
     columns:
       order_id: شناسه یکتای سفارش
-      customer_id: ارجاع به DIM_CUSTOMERS
+      customer_id: ارجاع به dbo.dim_customers
       amount_irr:
         description: مبلغ سفارش، بدون مالیات
         unit: ریال
@@ -21,12 +21,11 @@ tables:
         values: [paid, refunded, pending]
       created_at:
         description: زمان ثبت سفارش
-        unit: UTC
       is_test: سفارش تستی؛ در گزارش‌ها فیلتر شود
     examples:
-      - SELECT date_trunc('month', created_at) AS m, sum(amount_irr) FROM FCT_ORDERS WHERE status = 'paid' AND NOT is_test GROUP BY 1 ORDER BY 1
+      - SELECT FORMAT(created_at, 'yyyy-MM') AS m, SUM(amount_irr) FROM dbo.fact_orders WHERE status = 'paid' AND is_test = 0 GROUP BY FORMAT(created_at, 'yyyy-MM') ORDER BY m
 
-  ANALYTICS.PUBLIC.DIM_CUSTOMERS:
+  Datawarehouse.dbo.dim_customers:
     purpose: یک ردیف به ازای هر مشتری، با آخرین وضعیت شناخته‌شده
     grain: customer_id
     columns:
@@ -39,7 +38,7 @@ tables:
 
 terms:
   درآمد:
-    sql: FCT_ORDERS.amount_irr WHERE status = 'paid'
+    sql: dbo.fact_orders.amount_irr WHERE status = 'paid'
     note: بدون مالیات، بدون سفارش تستی
   مشتری فعال:
     sql: مشتری با حداقل یک سفارش paid در ۹۰ روز گذشته

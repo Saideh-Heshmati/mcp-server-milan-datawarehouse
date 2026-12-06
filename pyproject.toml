@@ -4,13 +4,13 @@ build-backend = "hatchling.build"
 
 [project]
 name = "mcp-server-milan-datawarehouse"
-version = "0.2.0"
-description = "Read-only Snowflake MCP server with token-efficient TSV output"
+version = "0.4.0"
+description = "Read-only SQL Server MCP server with token-efficient TSV output"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [{ name = "Saideh-Heshmati", url = "https://github.com/Saideh-Heshmati" }]
-keywords = ["mcp", "snowflake", "data-warehouse", "llm", "claude"]
+keywords = ["mcp", "sql-server", "mssql", "data-warehouse", "llm", "claude"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
@@ -21,8 +21,9 @@ classifiers = [
 ]
 dependencies = [
     "mcp[cli]>=1.9.0,<2",
-    "snowflake-connector-python>=3.12.0",
+    "pymssql>=2.3.0",
     "pyyaml>=6.0",
+    "python-dotenv>=1.0",
 ]
 
 [project.optional-dependencies]

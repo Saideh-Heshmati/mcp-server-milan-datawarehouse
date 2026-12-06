@@ -1,0 +1,4613 @@
+# کاتالوگ دادهٔ تیم
+#
+# هدف: مدل بدون گشتن در sys.columns بفهمد هر جدول چیست.
+# هر چه اینجا دقیق‌تر باشد، توکن کمتری مصرف می‌شود و جواب‌ها درست‌ترند.
+#
+# purpose   : یک جمله. این جدول چه سؤالی را جواب می‌دهد؟
+# grain     : هر ردیف نمایندهٔ چیست؟
+# notes     : تله‌ها. کدام ردیف‌ها را باید فیلتر کرد؟
+# columns   : توضیح انسانی، واحد، مقادیر مجاز، PII
+# examples  : یک کوئری درست که معمولاً کار می‌کند
+# terms     : نگاشت اصطلاح کسب‌وکار به SQL
+
+version: 1
+
+tables:
+  Datawarehouse.chq.ChqDocumentOverpaid:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      chqDocumentID: ''  # bigint
+      totMergedPersonID: ''  # bigint
+      execdate: ''  # int
+      NATakhsis: ''  # numeric
+      SaleDocumentID: ''  # bigint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.chq.Chq_NA:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      chqDocumentID: ''  # bigint
+      totMergedPersonID: ''  # bigint
+      NATakhsis: ''  # numeric
+      execdate: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.chq.SaleDocumentOverpaid:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      SaleDocumentID: ''  # bigint
+      totMergedPersonID: ''  # bigint
+      ExecDate: ''  # int
+      amount_na: ''  # numeric
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.chq.Saledocument_Allopen:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      SaleDocumentID: ''  # bigint
+      totMergedPersonID: ''  # bigint
+      execdate: ''  # int
+      amount_na: ''  # numeric
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.chq.Saledocument_open:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      SaleDocumentID: ''  # bigint
+      totMergedPersonID: ''  # bigint
+      execdate: ''  # int
+      amount_na: ''  # numeric
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.chq.Saledocument_open_old:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      SaleDocumentID: ''  # bigint
+      totMergedPersonID: ''  # bigint
+      execdate: ''  # int
+      amount_na: ''  # numeric
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.chq.VW_AutoAllocation_FIFO:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      Parent_DoctorID: ''  # bigint
+      Invoice_PatientID: ''  # bigint
+      InvoiceID: ''  # bigint
+      InvoiceDate: ''  # int
+      OriginalInvoiceAmount: ''  # numeric
+      ChequeID: ''  # bigint
+      ChequeDate: ''  # int
+      OriginalChequeAmount: ''  # numeric
+      AllocatedAmount: ''  # numeric
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.chq.VW_AutoAllocation_FIFO2:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      Parent_DoctorID: ''  # bigint
+      Invoice_PatientID: ''  # bigint
+      InvoiceID: ''  # bigint
+      InvoiceDate: ''  # int
+      OriginalInvoiceAmount: ''  # numeric
+      Cheque_PatientID: ''  # bigint
+      ChequeID: ''  # bigint
+      ChequeDate: ''  # int
+      OriginalChequeAmount: ''  # numeric
+      AllocatedAmount: ''  # numeric
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.chq.VW_Chq:
+    purpose: نمای چک‌ها با وضعیت وصول؛ نقطهٔ شروع هر سؤال دربارهٔ چک
+    grain: یک ردیف به ازای هر چک
+    notes: >-
+      این یک view است. مبالغ تاریخ‌دار نیستند: SarResidDate، TahvilDate و
+      vosol_date هر سه عدد تاریخ شمسی‌اند (مثل 14030101) و با
+      Dim_Date.ShamsiDateNumber جوین می‌شوند. برای مانده و تخصیص،
+      VW_Unallocated_Credits_Only و paymentallocation را ببین.
+    columns:
+      chqDocumentID: شناسه سند چک
+      SaleDocumentID: فاکتور فروشی که این چک بابت آن است
+      Amount: ''  # numeric
+      DocumentFinalAmount: مبلغ نهایی فاکتور مرتبط
+      sumtakhsis: مجموع مبالغ تخصیص‌یافته به این چک
+      DocumentFinalAmountReturn: مبلغ مرجوعی فاکتور مرتبط
+      totMergedPersonID: مشتری / طرف حساب
+      AccountNumber: شماره حساب
+      chq_amount: مبلغ خود چک
+      chqDocumentTypeID: نوع سند چک (دریافتی/پرداختی)
+      chqOperationID_Last: آخرین عملیات ثبت‌شده روی چک (وصول، برگشت، …)
+      Code: کد چک یا کد طرف حساب
+      SarResidDate: سررسید چک، تاریخ شمسی عددی
+      TahvilDate: تاریخ تحویل چک، تاریخ شمسی عددی
+      vosol_date: تاریخ وصول چک، تاریخ شمسی عددی
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.chq.VW_Unallocated_Credits_Only:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      Parent_DoctorID: ''  # bigint
+      ChequeID: ''  # bigint
+      ChequeDate: ''  # int
+      OriginalChequeAmount: ''  # numeric
+      UnallocatedAmount: ''  # numeric
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.chq.payments_to_customers:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      Parent_DoctorID: ''  # bigint
+      ChequeID: ''  # bigint
+      ChequeDate: ''  # int
+      OriginalChequeAmount: ''  # numeric
+      UnallocatedAmount: ''  # numeric
+      type: ''  # varchar
+      chqDocumentTypeID: ''  # bigint
+      chqOperationID_Last: ''  # bigint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.chqt.ChqDocumentOverpaid:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      chqDocumentID: ''  # bigint
+      totMergedPersonID: ''  # bigint
+      execdate: ''  # int
+      chqDocumentTypeID: ''  # bigint
+      chqOperationID_Last: ''  # bigint
+      NATakhsis: ''  # numeric
+      saledocumentid: ''  # bigint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.chqt.Chq_NA:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      chqDocumentID: ''  # bigint
+      totMergedPersonID: ''  # bigint
+      NATakhsis: ''  # numeric
+      execdate: ''  # int
+      chqDocumentTypeID: ''  # bigint
+      chqOperationID_Last: ''  # bigint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.chqt.Saledocument_open:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      SaleDocumentID: ''  # bigint
+      totMergedPersonID: ''  # bigint
+      execdate: ''  # int
+      amount_na: ''  # numeric
+      DocumentFinalDueDate: ''  # int
+      CalendarDate: ''  # datetime
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.chqt.VW_AutoAllocation_FIFO:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      Parent_DoctorID: ''  # bigint
+      Invoice_PatientID: ''  # bigint
+      InvoiceID: ''  # bigint
+      InvoiceDate: ''  # int
+      calendardate: ''  # datetime
+      OriginalInvoiceAmount: ''  # numeric
+      ChequeID: ''  # bigint
+      ChequeDate: ''  # int
+      OriginalChequeAmount: ''  # numeric
+      AllocatedAmount: ''  # numeric
+      DocumentFinalDueDate: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.chqt.VW_AutoAllocation_FIFO_14050303:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      Parent_DoctorID: ''  # bigint
+      Invoice_PatientID: ''  # bigint
+      InvoiceID: ''  # bigint
+      InvoiceDate: ''  # int
+      OriginalInvoiceAmount: ''  # numeric
+      ChequeID: ''  # bigint
+      ChequeDate: ''  # int
+      OriginalChequeAmount: ''  # numeric
+      AllocatedAmount: ''  # numeric
+      DocumentFinalDueDate: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.chqt.VW_Chq:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      chqDocumentID: ''  # bigint
+      SaleDocumentID: ''  # bigint
+      Amount: ''  # numeric
+      DocumentFinalAmount: ''  # numeric
+      sumtakhsis: ''  # numeric
+      DocumentFinalAmountReturn: ''  # numeric
+      totMergedPersonID: ''  # bigint
+      DocumentFinalDueDate: ''  # int
+      CalendarDate: ''  # datetime
+      AccountNumber: ''  # nvarchar
+      chq_amount: ''  # numeric
+      chqDocumentTypeID: ''  # bigint
+      chqOperationID_Last: ''  # bigint
+      Code: ''  # nvarchar
+      SarResidDate: ''  # int
+      TahvilDate: ''  # int
+      lastOperationDate: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.chqt.VW_Chq_Return:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      chqDocumentID: ''  # bigint
+      SaleDocumentID: ''  # bigint
+      Amount: ''  # numeric
+      DocumentFinalAmount: ''  # numeric
+      sumtakhsis: ''  # numeric
+      DocumentFinalAmountReturn: ''  # numeric
+      totMergedPersonID: ''  # bigint
+      DocumentFinalDueDate: ''  # int
+      CalendarDate: ''  # datetime
+      AccountNumber: ''  # nvarchar
+      chq_amount: ''  # numeric
+      chqDocumentTypeID: ''  # bigint
+      chqOperationID_Last: ''  # bigint
+      Code: ''  # nvarchar
+      SarResidDate: ''  # int
+      TahvilDate: ''  # int
+      lastOperationDate: ''  # int
+      chqRemainAmount: ''  # numeric
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.chqt.VW_Unallocated_Credits_Only:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      Parent_DoctorID: ''  # bigint
+      ChequeID: ''  # bigint
+      ChequeDate: ''  # int
+      OriginalChequeAmount: ''  # numeric
+      UnallocatedAmount: ''  # numeric
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.chqt.VW_Unallocated_Credits_Only_14050303:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      Parent_DoctorID: ''  # bigint
+      ChequeID: ''  # bigint
+      ChequeDate: ''  # int
+      OriginalChequeAmount: ''  # numeric
+      UnallocatedAmount: ''  # numeric
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.chqt.VW_Unallocated_Debts_Only:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      Parent_DoctorID: ''  # bigint
+      InvoiceID: ''  # bigint
+      InvoiceDate: ''  # int
+      OriginalInvoiceAmount: ''  # numeric
+      UnallocatedDebtAmount: ''  # numeric
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.'hide cars number$':
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      نوع: ''  # nvarchar
+      نام: ''  # nvarchar
+      مرکز: ''  # nvarchar
+      ID: ''  # float
+      کد: ''  # float
+      نوع خودرو: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Buy_error:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      SaleDocumentID: ''  # bigint
+      date_insert: ''  # date
+      ErrorCode: ''  # int
+      ErrorColumn: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.CurrentStock:
+    purpose: موجودی فعلی هر کالا در هر مرکز هزینه (انبار/شعبه)
+    grain: یک ردیف به ازای هر ترکیب totCostCenterID + کالا
+    notes: این یک عکس لحظه‌ای است، نه تاریخ‌دار. برای موجودی در گذشته از FactInventorySnapshot استفاده کن.
+    columns:
+      totCostCenterID: مرکز هزینه / انبار
+      Code: کد کالا
+      ProductName: نام کالا
+      totMergedPersonID_Inventory: ''  # bigint
+      CurrentStock: مقدار موجودی
+      StockAmount: ارزش ریالی موجودی
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.CustomerClustering:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      tt_ID: ''  # bigint
+      FinalAmount: ''  # bigint
+      ReturnAmount: ''  # bigint
+      ReceiptAmount: ''  # bigint
+      SettledAmount: ''  # bigint
+      ReceiptDays: ''  # bigint
+      SoukhtAmount: ''  # bigint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Customer_Related:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      SaleCustomerID: ''  # bigint
+      SaleCustomerID_Related: ''  # bigint
+      SaleCustomercode_Related: ''  # nvarchar
+      SaleCustomerName_Related: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Database of letters:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      RowNumber: ''  # int
+      Status: ''  # nvarchar
+      msgNumber : ''  # nvarchar
+      Mabna_msgNumber: ''  # nvarchar
+      msgDate: ''  # nvarchar
+      msgReceiveDate: ''  # nvarchar
+      msgSubject: ''  # nvarchar
+      ReceiveCategory: ''  # nvarchar
+      FromWhere: ''  # nvarchar
+      toWhere: ''  # nvarchar
+      FromWho: ''  # nvarchar
+      toWho: ''  # nvarchar
+      Appendix: ''  # nvarchar
+      Attachment: ''  # nvarchar
+      Attachment2: ''  # nvarchar
+      Attachment3: ''  # nvarchar
+      Attachment4: ''  # nvarchar
+      Attachment5: ''  # nvarchar
+      Attachment6: ''  # nvarchar
+      Attachment7: ''  # nvarchar
+      Attachment8: ''  # nvarchar
+      Attachment9: ''  # nvarchar
+      Attachment10: ''  # nvarchar
+      Attachment11: ''  # nvarchar
+      SendStatus: ''  # nvarchar
+      ReceiveStatus: ''  # nvarchar
+      FromWhoConfirmation: ''  # nvarchar
+      SecretariatNumber: ''  # nvarchar
+      Receipt: ''  # nvarchar
+      msgRegulators: ''  # nvarchar
+      FromWhoDelivery: ''  # nvarchar
+      Category: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Database of letters Backup14040224:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      RowNumber: ''  # int
+      Status: ''  # nvarchar
+      msgNumber : ''  # nvarchar
+      Mabna_msgNumber: ''  # nvarchar
+      msgDate: ''  # nvarchar
+      msgReceiveDate: ''  # nvarchar
+      msgSubject: ''  # nvarchar
+      ReceiveCategory: ''  # nvarchar
+      FromWhere: ''  # nvarchar
+      toWhere: ''  # nvarchar
+      FromWho: ''  # nvarchar
+      toWho: ''  # nvarchar
+      Appendix: ''  # nvarchar
+      Attachment: ''  # nvarchar
+      Attachment2: ''  # nvarchar
+      Attachment3: ''  # nvarchar
+      Attachment4: ''  # nvarchar
+      Attachment5: ''  # nvarchar
+      Attachment6: ''  # nvarchar
+      Attachment7: ''  # nvarchar
+      Attachment8: ''  # nvarchar
+      Attachment9: ''  # nvarchar
+      Attachment10: ''  # nvarchar
+      Attachment11: ''  # nvarchar
+      SendStatus: ''  # nvarchar
+      ReceiveStatus: ''  # nvarchar
+      FromWhoConfirmation: ''  # nvarchar
+      SecretariatNumber: ''  # nvarchar
+      Receipt: ''  # nvarchar
+      msgRegulators: ''  # nvarchar
+      FromWhoDelivery: ''  # nvarchar
+      Category: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.DateDayName:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      ID: ''  # int
+      WeekDayName: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.DevelopeMSP:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      title: ''  # nvarchar
+      stage: ''  # nvarchar
+      Amount: ''  # bigint
+      pDate: ''  # int
+      LoanFlag: ''  # int
+      DevName: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.DimAccHeaders:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      PreHeaderID: ''  # int
+      PreHeaderCode: ''  # int
+      PreHeaderName: ''  # nvarchar
+      HeaderID: ''  # int
+      HeaderCode: ''  # int
+      HeaderName: ''  # nvarchar
+      ZhigoID: ''  # bigint
+      ZhigoCode: ''  # int
+      ZhigoName: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.DimCustomer:
+    purpose: ابعاد مشتری با نام، کد، نوع، رتبه، شهر و منطقه
+    grain: saleCustomerID — یک ردیف به ازای هر مشتری
+    notes: >-
+      دو جدول مشتری وجود دارد: DimCustomer و Dim_Customer. ستون‌هایشان تقریباً
+      یکی است و هر دو نام و کد یکسان دارند؛ قبل از استفاده تفاوتشان را با تیم
+      تأیید کن. اتصال فکت‌ها از طریق SaleCustomerMergedPersonID است.
+    columns:
+      saleCustomerID: کلید مشتری در این جدول
+      saleCustomerCode: کد مشتری
+      saleCustomerName: نام مشتری (شخص یا شرکت)
+      SaleCustomerMergedPersonID: کلید ادغام‌شده؛ فکت‌ها با همین به مشتری وصل می‌شوند
+      ContactLastName: ''  # nvarchar
+      SaleCustomerTypeID: ''  # bigint
+      SaleCustomerTypeName: نوع مشتری (حقیقی/حقوقی)
+      SaleCustomerActivityID: ''  # bigint
+      SaleCustomerActivityName: صنف / فعالیت
+      SaleCustomerPlaceOwnerShipID: ''  # bigint
+      SaleCustomerPlaceOwnerShipName: ''  # nvarchar
+      NationalCode: کد ملی
+      EconomicCode: کد اقتصادی
+      SaleCustomerInternalRank: رتبه داخلی
+      saleCustomerGradeID: ''  # smallint
+      SaleCustomerGradeName: گرید مشتری
+      saleCustomerKindID: ''  # smallint
+      SaleCustomerKindName: ''  # nvarchar
+      totCostCenterID: مرکز هزینه / شعبه مالک مشتری
+      totCostCenterID_2: ''  # bigint
+      SaleCustomerCiricleID: ''  # bigint
+      SalecustomerCiricleName: سیر / محدوده بازاریابی
+      GLN: ''  # nvarchar
+      hixCode: ''  # varchar
+      FounderPersonID: ''  # bigint
+      FounderPersonName: ''  # nvarchar
+      Time_Recommended_Distributer_From: ''  # nvarchar
+      Time_Recommended_Distributer_To: ''  # nvarchar
+      Time_Recommended_Visitor_From: ''  # nvarchar
+      Time_Recommended_Visitor_To: ''  # nvarchar
+      totDataBaseRecordStatusID: ''  # bigint
+      totDataBaseRecordStatusName: ''  # nvarchar
+      MergedPersonStatusName: ''  # nvarchar
+      MergedPersonStatusReasonID: ''  # smallint
+      MergedPersonStatusReasonName: ''  # nvarchar
+      LegalFlag: ''  # int
+      CustomerGroupName: گروه مشتری
+      SaleDepartmentName: دپارتمان فروش
+      CityName: شهر
+      ZoneName: منطقه
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.DimReason:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      ReasonID: ''  # smallint
+      ReasonName: ''  # nvarchar
+      totReasonTypeName: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.DimVehicle:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      totVehicleID: ''  # bigint
+      code: ''  # nvarchar
+      name: ''  # nvarchar
+      totVehicleType_name: ''  # nvarchar
+      totCosCenterName: ''  # nvarchar
+      kind: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_Bank:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      id: ''  # bigint
+      BankName: ''  # nvarchar
+      code: ''  # nvarchar
+      AccountName: ''  # nvarchar
+      AccountCode: ''  # nvarchar
+      BankCode: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_BankBranch:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      BankCode: ''  # int
+      BankName: ''  # nvarchar
+      MergedPersonID: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_ChqDocument:
+    purpose: ابعاد اسناد چک؛ سربرگ سند چک و اطلاعات صادرکننده
+    grain: یک ردیف به ازای هر سند چک
+    notes: جزئیات اقلام در Dim_ChqDocumentDetail و FactChqDocumentDetailItem است.
+    columns:
+      chqDocumentID: ''  # bigint
+      totCostCenterID: ''  # bigint
+      chqDocumentTypeID: ''  # bigint
+      Code: ''  # nvarchar
+      Amount: ''  # numeric
+      SarResidDate: ''  # int
+      TahvilDate: ''  # int
+      Description: ''  # nvarchar
+      totBankBranchID: ''  # bigint
+      AccountNumber: ''  # nvarchar
+      ParentID: ''  # bigint
+      scuUserID_InsertFirst: ''  # int
+      Date_InsertFirst: ''  # datetime
+      scuUserID_UpdateLast: ''  # int
+      Date_UpdateLast: ''  # datetime
+      Reference: ''  # nvarchar
+      saleDocumentID_Return: ''  # bigint
+      invTransportDocumentID: ''  # bigint
+      totDatabaseRecordStatusID: ''  # bigint
+      chqChequeBookID: ''  # bigint
+      chqDocumentDetailID_Last: ''  # bigint
+      chqOperationID_Last: ''  # bigint
+      Hash: ''  # varbinary
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_ChqDocumentDetail:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      ChqDocumentDetailID: ''  # bigint
+      chqDocumentID: ''  # bigint
+      Sequence: ''  # int
+      chqOperationID: ''  # bigint
+      ExecutionDate: ''  # int
+      TahvilDate: ''  # int
+      totMergedPersonID_Exchequer: ''  # bigint
+      scuUserID_InsertFirst: ''  # int
+      Date_InsertFirst: ''  # datetime
+      scuUserID_UpdateLast: ''  # int
+      Date_UpdateLast: ''  # datetime
+      totDatabaseRecordStatusID: ''  # bigint
+      Hash: ''  # varbinary
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_ChqDocumentDetail_Stage:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      ChqDocumentDetailID: ''  # bigint
+      chqDocumentID: ''  # bigint
+      Sequence: ''  # int
+      chqOperationID: ''  # bigint
+      ExecutionDate: ''  # int
+      TahvilDate: ''  # int
+      totMergedPersonID_Exchequer: ''  # bigint
+      scuUserID_InsertFirst: ''  # int
+      Date_InsertFirst: ''  # datetime
+      scuUserID_UpdateLast: ''  # int
+      Date_UpdateLast: ''  # datetime
+      totDatabaseRecordStatusID: ''  # bigint
+      Hash_Stage: ''  # varbinary
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_ChqDocumentTypes:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      ID: ''  # bigint
+      Code: ''  # nvarchar
+      Name: ''  # nvarchar
+      Type: ''  # smallint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_ChqDocument_Stage:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      chqDocumentID: ''  # bigint
+      totCostCenterID: ''  # bigint
+      chqDocumentTypeID: ''  # bigint
+      Code: ''  # nvarchar
+      Amount: ''  # numeric
+      SarResidDate: ''  # int
+      TahvilDate: ''  # int
+      Description: ''  # nvarchar
+      totBankBranchID: ''  # bigint
+      AccountNumber: ''  # nvarchar
+      ParentID: ''  # bigint
+      scuUserID_InsertFirst: ''  # int
+      Date_InsertFirst: ''  # datetime
+      scuUserID_UpdateLast: ''  # int
+      Date_UpdateLast: ''  # datetime
+      Reference: ''  # nvarchar
+      saleDocumentID_Return: ''  # bigint
+      invTransportDocumentID: ''  # bigint
+      totDatabaseRecordStatusID: ''  # bigint
+      chqChequeBookID: ''  # bigint
+      chqDocumentDetailID_Last: ''  # bigint
+      chqOperationID_Last: ''  # bigint
+      Hash_Stage: ''  # varbinary
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_ChqOperations:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      ID: ''  # bigint
+      Code: ''  # nvarchar
+      Name: ''  # nvarchar
+      Type: ''  # smallint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_CrmContactAddresses:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      ID: ''  # bigint
+      crmContactID: ''  # bigint
+      crmAddressTypeID: ''  # bigint
+      totCityID: ''  # bigint
+      totZoneID: ''  # bigint
+      totRegionID: ''  # bigint
+      totSectorID: ''  # bigint
+      Address: ''  # nvarchar
+      X: ''  # numeric
+      Y: ''  # numeric
+      PostalCode: ''  # nvarchar
+      rowguid: ''  # uniqueidentifier
+      Area: ''  # int
+      mapIcon: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_CrmContacts:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      ID: ''  # bigint
+      scuCompanyID: ''  # int
+      Title: ''  # nvarchar
+      FirstName: ''  # nvarchar
+      LastName: ''  # nvarchar
+      ContactName: ''  # nvarchar
+      CompanyName: ''  # nvarchar
+      Email: ''  # nvarchar
+      Email2: ''  # nvarchar
+      Email3: ''  # nvarchar
+      WebPageAddress: ''  # nvarchar
+      Department: ''  # nvarchar
+      ManagerName: ''  # nvarchar
+      AssistantName: ''  # nvarchar
+      totCategoryID1: ''  # bigint
+      totCategoryID2: ''  # bigint
+      totCategoryID3: ''  # bigint
+      totMergedPersonID: ''  # bigint
+      crmAcquaintanceTypeID: ''  # smallint
+      IsPrimary: ''  # bit
+      rowguid: ''  # uniqueidentifier
+      ImagePath: ''  # nvarchar
+      EconomicCode: ''  # nvarchar
+      NationalCode: ''  # nvarchar
+      RegistrationNo: ''  # nvarchar
+      crmContactCallNumberID_Tel_Default: ''  # bigint
+      crmContactCallNumberID_Mobile_Default: ''  # bigint
+      crmContactCallNumberID_Fax_Default: ''  # bigint
+      crmContactAddressID_Default: ''  # bigint
+      BirthDate: ''  # int
+      FatherName: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_Customer:
+    purpose: ابعاد مشتری؛ نسخهٔ دوم و مشابه DimCustomer
+    grain: saleCustomerID
+    notes: >-
+      با DimCustomer هم‌پوشانی دارد. تفاوت دقیقشان تأیید نشده؛ قبل از استفاده
+      با تیم بررسی کن و یکی را به‌عنوان منبع رسمی انتخاب کن.
+    columns:
+      saleCustomerID: ''  # bigint
+      saleCustomerCode: ''  # nchar
+      saleCustomerName: ''  # nvarchar
+      SaleCustomerMergedPersonID: ''  # bigint
+      ContactLastName: ''  # nvarchar
+      SaleCustomerTypeID: ''  # bigint
+      SaleCustomerTypeName: ''  # nvarchar
+      SaleCustomerActivityID: ''  # bigint
+      SaleCustomerActivityName: ''  # nvarchar
+      SaleCustomerPlaceOwnerShipID: ''  # bigint
+      SaleCustomerPlaceOwnerShipName: ''  # nvarchar
+      NationalCode: ''  # nvarchar
+      EconomicCode: ''  # nvarchar
+      SaleCustomerInternalRank: ''  # smallint
+      saleCustomerGradeID: ''  # smallint
+      SaleCustomerGradeName: ''  # nvarchar
+      saleCustomerKindID: ''  # smallint
+      SaleCustomerKindName: ''  # nvarchar
+      totCostCenterID: ''  # bigint
+      totCostCenterID_2: ''  # bigint
+      SaleCustomerCiricleID: ''  # bigint
+      SalecustomerCiricleName: ''  # nvarchar
+      GLN: ''  # nchar
+      hixCode: ''  # varchar
+      FounderPersonID: ''  # bigint
+      FounderPersonName: ''  # nvarchar
+      Time_Recommended_Distributer_From: ''  # time
+      Time_Recommended_Distributer_To: ''  # time
+      Time_Recommended_Visitor_From: ''  # time
+      Time_Recommended_Visitor_To: ''  # time
+      totDataBaseRecordStatusID: ''  # bigint
+      totDataBaseRecordStatusName: ''  # nvarchar
+      MergedPersonStatusName: ''  # nvarchar
+      MergedPersonStatusReasonID: ''  # smallint
+      MergedPersonStatusReasonName: ''  # nvarchar
+      LegalFlag: ''  # int
+      CustomerGroupName: ''  # nvarchar
+      SaleDepartmentName: ''  # nvarchar
+      CityName: ''  # nvarchar
+      ZoneName: ''  # nvarchar
+      ProvinceName: ''  # nvarchar
+      CostCenterID3: ''  # tinyint
+      SaleDepartmentCode: ''  # int
+      parent_totMergedPersonID: ''  # int
+      parent_totMergedPersonName: ''  # nvarchar
+      Date_Collaboration: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_CustomerAddress:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      CustomerID: ''  # bigint
+      Code: ''  # nchar
+      crmContactID: ''  # bigint
+      crmContactAddressID: ''  # bigint
+      Address: ''  # nvarchar
+      totCityID: ''  # bigint
+      X: ''  # numeric
+      Y: ''  # numeric
+      city_name: ''  # nvarchar
+      zon_name: ''  # nvarchar
+      way_code: ''  # nchar
+      rr: ''  # bigint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_CustomerVisitor:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      CustomermergedID: ''  # bigint
+      VisitorHrsID: ''  # bigint
+      VisitorCode: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_CustomerVisitor_SCD:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      CustomerVisitorSK: ''  # bigint
+      CustomermergedID: ''  # bigint
+      VisitorHrsID: ''  # bigint
+      VisitorCode: ''  # int
+      StartDate: ''  # datetime
+      EndDate: ''  # datetime
+      IsCurrent: ''  # bit
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_Customer_Address_SCD:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      CustomerID: ''  # bigint
+      crmContactID: ''  # bigint
+      crmContactAddressID: ''  # bigint
+      Address: ''  # nvarchar
+      totCityID: ''  # bigint
+      X: ''  # numeric
+      Y: ''  # numeric
+      SCD_StartDate: ''  # datetime
+      SCD_EndDate: ''  # datetime
+      SCD_Status: ''  # bit
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_Customer_DistributeTime_SCD:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      totMergedpersonID: ''  # bigint
+      Time_Recommended_Distributer_From: ''  # time
+      Time_Recommended_Distributer_To: ''  # time
+      SCD_StartDate: ''  # datetime
+      SCD_EndDate: ''  # datetime
+      SCD_Status: ''  # bit
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_Customer_Grade_Ciricle_Center_GLN_SCD:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      saleCustomerID: ''  # bigint
+      saleCustomerGradeID: ''  # smallint
+      SaleCustomerGradeName: ''  # nvarchar
+      SaleCustomerCiricleID: ''  # bigint
+      SalecustomerCiricleName: ''  # nvarchar
+      totCostCenterID: ''  # bigint
+      totCostCenterID_2: ''  # bigint
+      GLN: ''  # nvarchar
+      SCD_StartDate: ''  # datetime
+      SCD_EndDate: ''  # datetime
+      SCD_Status: ''  # bit
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_Date:
+    purpose: تقویم روزانه با هر دو تاریخ شمسی و میلادی؛ پل بین اعداد تاریخ در فکت‌ها و ماه/سال واقعی
+    grain: یک ردیف به ازای هر روز تقویمی
+    notes: >-
+      هر جا در فکت‌ها ستون تاریخ از نوع int دیدی (ExecDate، FinalDueDate)، همان
+      ShamsiDateNumber است. برای گزارش ماهانه روی ShamsiYearMonth گروه بزن.
+    columns:
+      CalendarDateNumber: ''  # int
+      DimDateId: ''  # int
+      ShamsiDateNumber: کلید اتصال به ستون‌های تاریخ فکت‌ها (مثل 14030101)
+      ShamsiDateString: ''  # nvarchar
+      ShamsiYear: سال شمسی
+      ShamsiMonthNumber: ماه شمسی ۱ تا ۱۲
+      ShamsiMonthName: ''  # nvarchar
+      ShamsiDayOfYear: ''  # smallint
+      ShamsiDayOfMonth: ''  # tinyint
+      ShamsiWeekdayName: ''  # nvarchar
+      ShamsiSemesterNumber: ''  # tinyint
+      ShamsiSemesterName: ''  # nvarchar
+      ShamsiQuarterNumber: ''  # tinyint
+      ShamsiQuarterName: ''  # nvarchar
+      CalendarDate: تاریخ میلادی معادل
+      CalendarDateString: ''  # datetime
+      CalendarYear: ''  # smallint
+      CalendarMonthNumber: ''  # smallint
+      CalendarMonthName: ''  # nvarchar
+      CalendarDayOfYear: ''  # smallint
+      CalendarDayOfMonth: ''  # tinyint
+      CalendarWeekdayName: ''  # nvarchar
+      CalendarSemesterNumber: ''  # tinyint
+      CalendarQuarterNumber: ''  # tinyint
+      ShamsiYearMonth: مثل 140301؛ برای گروه‌بندی ماهانه مرتب‌شده استفاده کن
+      ShamsiMonthRowNumber: ''  # smallint
+      QuarterRowNumber: ''  # smallint
+      MiladiMonthRowNumber: ''  # smallint
+      MiladiYearMonth: ''  # int
+      holiDay_Flag: ۱ یعنی تعطیل رسمی
+      WeekDayNo: ''  # int
+      WeekOfYearNo: ''  # bigint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_Distance:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      CenterID: ''  # int
+      CenterInventoryID: ''  # int
+      CityID: ''  # int
+      Distance: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_Exchequer:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      PersonID_Exchequer: ''  # bigint
+      PersonCode_Exchequer: ''  # nvarchar
+      PersonTypeName_Exchequer: ''  # nvarchar
+      PersonName_Exchequer: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_Geo:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      ProvinceID: ''  # bigint
+      ProvinceCode: ''  # nvarchar
+      ProvinceName: ''  # nvarchar
+      CityID: ''  # bigint
+      CityCode: ''  # nvarchar
+      CityName: ''  # nvarchar
+      X: ''  # numeric
+      Y: ''  # numeric
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_OprTypeCatch:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      OprTypeCatch_Key: ''  # int
+      invOperationID: ''  # bigint
+      invOperationCode: ''  # nchar
+      invOperationName: ''  # nvarchar
+      invOperationType: ''  # smallint
+      saleDocumentTypeID: ''  # smallint
+      saleDocumentTypeCode: ''  # nchar
+      saleDocumentTypeName: ''  # nvarchar
+      saleDocumentCatchMethodID: ''  # smallint
+      saleDocumentCatchMethodCode: ''  # int
+      saleDocumentCatchMethodName: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_OprType_inv:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      OprType_Key: ''  # int
+      invOperationID: ''  # bigint
+      invOperationCode: ''  # nvarchar
+      invOperationName: ''  # nvarchar
+      invOperationType: ''  # smallint
+      invDocumentTypeID: ''  # bigint
+      invDocumentTypeCode: ''  # nvarchar
+      invDocumentTypeName: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_Organization:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      Code: ''  # nvarchar
+      FullName: ''  # nvarchar
+      id: ''  # bigint
+      parentID: ''  # int
+      hrsPostID: ''  # bigint
+      Lvl: ''  # int
+      Level1: ''  # nvarchar
+      Level2: ''  # nvarchar
+      Level3: ''  # nvarchar
+      Level4_ModirMarkaz: ''  # nvarchar
+      Level5_Sarparast: ''  # nvarchar
+      Level6_Karshenas: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_Product:
+    purpose: ابعاد کالا؛ نام، کد، برند، تأمین‌کننده و سلسله‌مراتب دسته‌بندی
+    grain: ProductID — یک ردیف به ازای هر کالا
+    columns:
+      ProductID: کلید کالا؛ به FactSale.invProductID وصل می‌شود
+      Code: کد کالا
+      ProductName: نام کالا
+      ProductTypeID: ''  # bigint
+      ProductTypeName: نوع کالا
+      ProductKindID: ''  # smallint
+      ProductKindName: گروه کالا
+      ProductShapeID: ''  # bigint
+      ProductShapeName: شکل/بسته‌بندی
+      TotMergedPersonID: ''  # bigint
+      PackInformation: اطلاعات بسته‌بندی
+      LatinName: ''  # nvarchar
+      SplySupplierID: تأمین‌کننده اصلی
+      ProductManufacturerID: ''  # bigint
+      ProductManufacturerName: سازنده
+      splyBrandID: ''  # int
+      splyBrandName: برند
+      ID_Level1: ''  # bigint
+      Code_Level1: ''  # nchar
+      Name_Level1: دسته‌بندی سطح ۱
+      ID_Level2: ''  # bigint
+      Code_Level2: ''  # nchar
+      Name_Level2: دسته‌بندی سطح ۲
+      ID_Level3: ''  # bigint
+      Code_Level3: ''  # nchar
+      Name_Level3: ''  # nvarchar
+      ID_Level4: ''  # bigint
+      Code_Level4: ''  # nchar
+      Name_Level4: ''  # nvarchar
+      ID_Level5: ''  # bigint
+      Code_Level5: ''  # nchar
+      Name_Level5: ''  # nvarchar
+      FullName: ''  # nvarchar
+      TagName: ''  # nvarchar
+      Grade: ''  # nvarchar
+      PackingTypeName_Base: ''  # nvarchar
+      invProductPackingTypeID: ''  # smallint
+      QtyOfPackingType_Base: ''  # numeric
+      Width: ''  # numeric
+      Length: ''  # numeric
+      Height: ''  # numeric
+      NetWeight: ''  # numeric
+      Weight: ''  # numeric
+      NumberQty: ''  # numeric
+      BoxQty: ''  # numeric
+      CartonQty: ''  # numeric
+      IRCCode: ''  # nvarchar
+      LastPrice: ''  # bigint
+      Lastcost: ''  # bigint
+      LastUserPrice: ''  # bigint
+      TaxPercent: ''  # int
+      LastChangeDate: ''  # int
+      RespiteDays: ''  # int
+      RespiteDays_Sply: ''  # int
+      invProductGenericCode: ''  # nvarchar
+      MoadianID: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_ProductDetail:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      invProductID: ''  # bigint
+      invProductDetailID: ''  # bigint
+      SerialNo: ''  # nvarchar
+      MiladiExpireDate: ''  # nvarchar
+      shamsiExpireDate: ''  # nvarchar
+      invProductDetailTypes: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_Product_Grade_SCD:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      ProductID: ''  # bigint
+      Grade: ''  # nvarchar
+      SCD_StartDate: ''  # datetime
+      SCD_EndDate: ''  # datetime
+      SCD_Status: ''  # bit
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_Province:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      ProvinceID: ''  # int
+      Province_FA: ''  # nvarchar
+      Province_EN: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_Salary:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      ArticleID: ''  # int
+      ArticleCode: ''  # nvarchar
+      ArticleName: ''  # nvarchar
+      totDatabaseDataTypeName: ''  # nvarchar
+      hrsContractTypeName: ''  # nvarchar
+      IsVisibleInFish: ''  # bit
+      FishColumn: ''  # smallint
+      FishColumnName: ''  # nvarchar
+      AccountFlag: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_ScuUser:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      ScuUserID: ''  # int
+      scuUserName: ''  # varchar
+      Password: ''  # varchar
+      NameDsc: ''  # nvarchar
+      CmpyDurDBID: ''  # int
+      totCostCenterID: ''  # bigint
+      ScuUserTotMergedPersonID: ''  # bigint
+      ScuUserTotMergedPersonID_Inventory: ''  # bigint
+      ResetPassDate: ''  # int
+      hrsDurationID: ''  # bigint
+      ParentID: ''  # bigint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_TotCostCenter:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      totCosCenterID: ''  # bigint
+      totCosCenterCode: ''  # nchar
+      totCosCenterTotMergedPersonID: ''  # bigint
+      totCosCenterName: ''  # nvarchar
+      totCosCenterAddress: ''  # nvarchar
+      totCosCenterCityID: ''  # bigint
+      totCosCenterPostalCode: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_TotReason:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      ReasonID: ''  # smallint
+      ReasonCode: ''  # nvarchar
+      ReasonName: ''  # nvarchar
+      totReasonTypeID: ''  # smallint
+      totReasonTypeName: ''  # nvarchar
+      IsSalePlan: ''  # bit
+      IshrsEmployeeLeaveReason: ''  # bit
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_Vehicle:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      totVehicleID: ''  # bigint
+      code: ''  # nvarchar
+      name: ''  # nvarchar
+      totVehicleType_name: ''  # nvarchar
+      hrsEmployeeID_Driver: ''  # bigint
+      hrsEmployeeID_Worker1: ''  # bigint
+      totMergedPersonID_Owner: ''  # bigint
+      totCostCenterID: ''  # bigint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_VisitorCustomer:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      visitorID: ''  # bigint
+      ZoneManagerID: ''  # bigint
+      SupervisorID: ''  # bigint
+      VisitorHrsID: ''  # bigint
+      VisitorCode: ''  # nvarchar
+      VisitorName: ''  # nvarchar
+      ZoneManagerName: ''  # nvarchar
+      SupervisorName: ''  # nvarchar
+      totCostCenterID: ''  # bigint
+      totCostCenterName: ''  # nvarchar
+      CustomermergedID: ''  # bigint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_VisitorHierarchy:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      visitorID: ''  # bigint
+      ZoneManagerID: ''  # bigint
+      SupervisorID: ''  # bigint
+      VisitorHrsID: ''  # bigint
+      VisitorCode: ''  # nvarchar
+      visitorName: ''  # nvarchar
+      ZoneManagername: ''  # nvarchar
+      SupervisorName: ''  # nvarchar
+      totCostCenterID: ''  # bigint
+      totCostCentername: ''  # nvarchar
+      CenterManagerName: ''  # nvarchar
+      CenterManagerID: ''  # bigint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_chqChequeBook:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      chqChequeBookID: ''  # bigint
+      totBankAccountName: ''  # nvarchar
+      FromCode: ''  # nvarchar
+      ToCode: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_crmContactActivities:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      ID: ''  # bigint
+      crmContactID: ''  # bigint
+      totMergedPersonID: ''  # bigint
+      crmContactActivityTypeID: ''  # bigint
+      Description: ''  # nvarchar
+      totDataBaseRecordStatusID: ''  # bigint
+      totMergedPersonID_Product: ''  # bigint
+      hrsEmployeeID_Actor: ''  # bigint
+      Date_StartActivity: ''  # datetime
+      Date_FinishActivity: ''  # datetime
+      CallNumber: ''  # nvarchar
+      scuUserID_InsertFirst: ''  # int
+      Date_InsertFirst: ''  # datetime
+      scuUserID_UpdateLast: ''  # int
+      Date_UpdateLast: ''  # datetime
+      rowguid: ''  # uniqueidentifier
+      ParentID: ''  # bigint
+      totDatabaseObjectID: ''  # bigint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_hrsEmployee:
+    purpose: ابعاد کارمند؛ ویزیتورها، پرسنل و ساختار سازمانی
+    grain: یک ردیف به ازای هر کارمند
+    notes: در FactSale ستون hrsEmployeeID_Visitor به همین جدول وصل می‌شود؛ برای فروش به تفکیک ویزیتور از آن استفاده کن.
+    columns:
+      HrsEmployeeID: ''  # bigint
+      HrsEmployeeCode: ''  # nchar
+      HrsEmployeeTotMergedPersonID: ''  # bigint
+      HrsEmployeeFirstName: ''  # nvarchar
+      HrsEmployeeLastName: ''  # nvarchar
+      HrsEmployeeFatherName: ''  # nvarchar
+      HrsEmployeeIdentityNo: ''  # nchar
+      HrsEmployeeNationalCode: ''  # nchar
+      HrsEmployeeBirthDate: ''  # int
+      HrsEmployeetotCityID_Birth: ''  # bigint
+      ManagerCode: ''  # bigint
+      SpervisorCode: ''  # bigint
+      PostCenter: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_hrsEmployeePost:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      hrsEmployeeID: ''  # bigint
+      hrsEmployeeDetailID: ''  # bigint
+      hrsEducationStatusName: ''  # nvarchar
+      hrsEducationFieldName: ''  # nvarchar
+      hrsEducationSectionName: ''  # nvarchar
+      hrsUniversityName: ''  # nvarchar
+      hrsUniversityTypeName: ''  # nvarchar
+      hrsUniversityCityID: ''  # bigint
+      hrsGovernmentServiceStatusName: ''  # nvarchar
+      hrsMarriageStatusName: ''  # nvarchar
+      hrsContractTypeName: ''  # nvarchar
+      hrsFinancialMinistryJobCategoryName: ''  # nvarchar
+      hrsFinancialMinistryTaxExemptionTypeName: ''  # nvarchar
+      totReasonID_Leave: ''  # smallint
+      Date_Leave: ''  # int
+      totInsuranceCompanyName: ''  # nvarchar
+      totInsuranceCompanyName_Extra: ''  # nvarchar
+      TotCostCenterID_Insurance: ''  # bigint
+      Status_InsuranceRule: ''  # tinyint
+      Date_Execution: ''  # int
+      Date_Collaboration: ''  # int
+      scuUserID_InsertFirst: ''  # int
+      Date_InsertFirst: ''  # datetime
+      scuUserID_UpdateLast: ''  # int
+      Date_UpdateLast: ''  # datetime
+      hrsWorkPlaceStatusName: ''  # nvarchar
+      hrsEmploymentTypeName: ''  # nvarchar
+      Date_Trial: ''  # int
+      ChildNo: ''  # smallint
+      ChildNo_Real: ''  # smallint
+      totCompanyUnitID: ''  # bigint
+      totCompanyUnitName: ''  # nvarchar
+      hrsPostID: ''  # bigint
+      hrsPostName: ''  # nvarchar
+      hrsPostGroupName: ''  # nvarchar
+      hrsInsuranceJobCategoryName: ''  # nvarchar
+      hrsEmployeePostCenterID: ''  # bigint
+      hrsOrganizationChartCircularName: ''  # nvarchar
+      hrsOrganizationChartCircularExecDate: ''  # int
+      hrsOrganizationChartCircularExpireDate: ''  # int
+      hrsOrganizationChartCircularDetailName: ''  # nvarchar
+      Flag: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_invInventory:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      invInventoryID: ''  # bigint
+      invInventoryTypeID: ''  # smallint
+      invInventoryTypeName: ''  # nvarchar
+      invInventoryCode: ''  # nchar
+      invInventoryName: ''  # nvarchar
+      invInventoryTotMergedPersonID: ''  # bigint
+      invInventorytotCostCenterID: ''  # bigint
+      invInventoryIsDefault: ''  # bit
+      invInventoryIsCentralInventory: ''  # bit
+      invInventoryIsCostCalculate: ''  # bit
+      invInventoryGLN: ''  # nchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_saleChannels:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      saleChannelID: ''  # int
+      saleChannelCode: ''  # nchar
+      saleChannelName: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_scuCmpyDur:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      ID: ''  # int
+      DurationName: ''  # varchar
+      DurStartDate: ''  # int
+      DurEndDate: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_splySupplies:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      splySuppliesID: ''  # bigint
+      splySuppliesCode: ''  # nvarchar
+      splySuppliesName: ''  # nvarchar
+      totMergedPersonID: ''  # bigint
+      totDatabaseRecordStatusID: ''  # bigint
+      totDatabaseRecordStatusName: ''  # nvarchar
+      GLN: ''  # nvarchar
+      splySupplierTypeID: ''  # smallint
+      splySupplierTypeName: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Dim_totBankBranch:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      BrancheID: ''  # bigint
+      BrancheCode: ''  # nvarchar
+      BrancheName: ''  # nvarchar
+      Tel: ''  # nvarchar
+      Address: ''  # nvarchar
+      BankID: ''  # bigint
+      BankName: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.ExpectedAmountPerDates:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      ExpectedVosolDay: ''  # date
+      ExpectedAmount: ''  # numeric
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.FactAcc:
+    purpose: اسناد و ردیف‌های حسابداری؛ بدهکار و بستانکار به تفکیک حساب
+    grain: یک ردیف به ازای هر ردیف سند حسابداری
+    notes: برای تحلیل مالی و تراز از این جدول استفاده کن، نه از فکت‌های فروش؛ مبالغ ماهیت حسابداری دارند.
+    columns:
+      totCostCenterID: ''  # bigint
+      ExecDate: ''  # int
+      scuCmpyDurID: ''  # int
+      Debit: ''  # numeric
+      Credit: ''  # numeric
+      Remain: ''  # numeric
+      accAccountID: ''  # bigint
+      accAccountTypeID: ''  # int
+      PreHeaderID: ''  # int
+      HeaderID: ''  # int
+      ZhigoID: ''  # bigint
+      Details1_name: ''  # nvarchar
+      Details2_name: ''  # nvarchar
+      Details3_name: ''  # nvarchar
+      Details4_name: ''  # nvarchar
+      accDocumentTypeID: ''  # int
+      accDocumentDetailID: ''  # bigint
+      accDocumentID: ''  # bigint
+      Hash: ''  # binary
+      totDataBaseRecordStatusID: ''  # bigint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.FactAcc_Stage:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      totCostCenterID: ''  # bigint
+      ExecDate: ''  # int
+      scuCmpyDurID: ''  # int
+      Debit: ''  # numeric
+      Credit: ''  # numeric
+      Remain: ''  # numeric
+      accAccountID: ''  # bigint
+      accAccountTypeID: ''  # int
+      PreHeaderID: ''  # int
+      HeaderID: ''  # int
+      ZhigoID: ''  # bigint
+      Details1_name: ''  # nvarchar
+      Details2_name: ''  # nvarchar
+      Details3_name: ''  # nvarchar
+      Details4_name: ''  # nvarchar
+      accDocumentTypeID: ''  # int
+      accDocumentDetailID: ''  # bigint
+      accDocumentID: ''  # bigint
+      Hash: ''  # binary
+      totDataBaseRecordStatusID: ''  # bigint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.FactBuy:
+    purpose: ریز اقلام خرید از تأمین‌کننده؛ مبنای بهای تمام‌شده و موجودی ورودی
+    grain: یک ردیف به ازای هر قلم سند خرید
+    notes: ExecDate تاریخ شمسی عددی است. برای تحلیل هزینهٔ خرید، نه فروش، از این جدول استفاده کن.
+    columns:
+      SaleDocument_Key: ''  # bigint
+      SaleDocumentID: ''  # bigint
+      SaleDocumentScuCmpyDurID: ''  # int
+      OprTypeCatch_Key: ''  # int
+      totCostCenterID: ''  # bigint
+      Serial: ''  # int
+      SubSerial: ''  # int
+      totMergedPersonID: ''  # bigint
+      DocumentNo: ''  # int
+      ExecDate: ''  # int
+      totDataBaseRecordStatusID: ''  # bigint
+      scuUserID_InsertFirst: ''  # int
+      Date_InsertFirst: ''  # datetime
+      scuUserID_UpdateLast: ''  # int
+      Date_UpdateLast: ''  # datetime
+      DocumentFinalAmount: ''  # numeric
+      SaleDocumentDetailID: ''  # bigint
+      invProductID: ''  # bigint
+      QtySale: ''  # numeric
+      AmountCost: ''  # numeric
+      AmountPrice: ''  # numeric
+      AmountUserPrice: ''  # numeric
+      AmountCostFee: ''  # bigint
+      AmountPriceFee: ''  # bigint
+      AmountUserPriceFee: ''  # bigint
+      TaxAndToll: ''  # numeric
+      AmountDiscount: ''  # numeric
+      AmountAdditional: ''  # numeric
+      Transport: ''  # numeric
+      DetailFinalAmount: ''  # numeric
+      FinalDueDate: ''  # int
+      DueRespiteDays: ''  # smallint
+      DetailRespiteDays: ''  # smallint
+      Hash: ''  # varbinary
+      invProductDetailID: ''  # bigint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.FactBuy_Stage:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      SaleDocumentID: ''  # bigint
+      SaleDocumentScuCmpyDurID: ''  # int
+      OprTypeCatch_Key: ''  # int
+      totCostCenterID: ''  # bigint
+      Serial: ''  # int
+      SubSerial: ''  # int
+      totMergedPersonID: ''  # bigint
+      DocumentNo: ''  # int
+      ExecDate: ''  # int
+      totDataBaseRecordStatusID: ''  # bigint
+      scuUserID_InsertFirst: ''  # int
+      Date_InsertFirst: ''  # datetime
+      scuUserID_UpdateLast: ''  # int
+      Date_UpdateLast: ''  # datetime
+      DocumentFinalAmount: ''  # numeric
+      SaleDocumentDetailID: ''  # bigint
+      invProductID: ''  # bigint
+      QtySale: ''  # numeric
+      AmountCost: ''  # numeric
+      AmountPrice: ''  # numeric
+      AmountUserPrice: ''  # numeric
+      AmountCostFee: ''  # bigint
+      AmountPriceFee: ''  # bigint
+      AmountUserPriceFee: ''  # bigint
+      TaxAndToll: ''  # numeric
+      AmountDiscount: ''  # numeric
+      AmountAdditional: ''  # numeric
+      Transport: ''  # numeric
+      DetailFinalAmount: ''  # numeric
+      FinalDueDate: ''  # int
+      DueRespiteDays: ''  # smallint
+      DetailRespiteDays: ''  # smallint
+      Hash_Stage: ''  # varbinary
+      invProductDetailID: ''  # bigint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.FactChqDocumentDetailItem:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      chqDocumentDetailItem_Key: ''  # bigint
+      chqDocumentDetailItemID: ''  # bigint
+      chqDocumentDetailID: ''  # bigint
+      chqDocumentID: ''  # bigint
+      TahvilDate: ''  # int
+      totMergedPersonID: ''  # bigint
+      totParentTypeID: ''  # bigint
+      ParentID: ''  # bigint
+      Amount: ''  # numeric
+      scuUserID_InsertFirst: ''  # int
+      Date_InsertFirst: ''  # datetime
+      scuUserID_UpdateLast: ''  # int
+      Date_UpdateLast: ''  # datetime
+      Hash: ''  # varbinary
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.FactChqDocumentDetailItem_Stage:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      chqDocumentDetailItemID: ''  # bigint
+      chqDocumentDetailID: ''  # bigint
+      chqDocumentID: ''  # bigint
+      TahvilDate: ''  # int
+      totMergedPersonID: ''  # bigint
+      totParentTypeID: ''  # bigint
+      ParentID: ''  # bigint
+      Amount: ''  # numeric
+      scuUserID_InsertFirst: ''  # int
+      Date_InsertFirst: ''  # datetime
+      scuUserID_UpdateLast: ''  # int
+      Date_UpdateLast: ''  # datetime
+      Hash_Stage: ''  # varbinary
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.FactCredit:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      Code: ''  # nchar
+      totmergedPersonID: ''  # bigint
+      order_: ''  # numeric
+      totCostCenterName: ''  # nvarchar
+      RemainAmount: ''  # numeric
+      InProcessChequesAmount: ''  # numeric
+      ClearedChequesAmount: ''  # numeric
+      BouncedChequesAmount: ''  # numeric
+      BouncedChequesCount: ''  # int
+      TotalInvoicesAmount: ''  # numeric
+      FirestInvoice: ''  # int
+      NearestChequeDueDate: ''  # int
+      NearestChequeAmount: ''  # numeric
+      Constraint_Credit_Amount: ''  # numeric
+      Calc_Credit_Amount: ''  # numeric
+      Calc_Debit_Amount: ''  # numeric
+      dday: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.FactInv_Stage:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      invDocumentID: ''  # bigint
+      invDocumentDetailID: ''  # bigint
+      totMergedPersonID_Inventory: ''  # bigint
+      Serial: ''  # int
+      ConfimationNo: ''  # int
+      totCostCenterID: ''  # bigint
+      invOperationID: ''  # bigint
+      invDocumentTypeID: ''  # bigint
+      totMergedPersonTypeID: ''  # bigint
+      totMergedPersonID: ''  # bigint
+      ExecutionDate: ''  # int
+      totParentTypeID: ''  # bigint
+      ParentID: ''  # bigint
+      AmountDiscountDocument: ''  # numeric
+      AmountAdditionalDocument: ''  # numeric
+      totReasonID: ''  # smallint
+      invTransportDocumentID: ''  # bigint
+      invProductID: ''  # bigint
+      invProductDetailID: ''  # bigint
+      Qty: ''  # numeric
+      AmountCost: ''  # numeric
+      AmountPrice: ''  # numeric
+      AmountUserPrice: ''  # numeric
+      AmountAdditional: ''  # numeric
+      AmountDiscount: ''  # numeric
+      saleDocumentDetailID: ''  # bigint
+      saleDocumentDetailID_Return: ''  # bigint
+      ParentinvDocumentDetailID: ''  # bigint
+      IsTransfer: ''  # int
+      OprType_Key: ''  # int
+      Hash_Stage: ''  # binary
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.FactInventorySnapshot:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      DateKey: ''  # int
+      totCostCenterID: ''  # int
+      invProductID: ''  # int
+      totMergedPersonID_Inventory: ''  # int
+      CurrentStock: ''  # decimal
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.FactOrder:
+    purpose: ریز اقلام سفارش مشتری، پیش از تبدیل شدن به فاکتور فروش
+    grain: SaleDocumentDetailID — یک ردیف به ازای هر قلم سفارش
+    notes: >-
+      سفارش با فروش یکی نیست. برای درآمد از FactSale استفاده کن. ExecDate هم
+      تاریخ شمسی عددی است و باید با Dim_Date.ShamsiDateNumber جوین شود.
+    columns:
+      SaleDocument_Key: ''  # int
+      SaleDocumentID: ''  # bigint
+      SaleDocumentScuCmpyDurID: ''  # int
+      OprTypeCatch_Key: ''  # int
+      totCostCenterID: ''  # bigint
+      Serial: ''  # int
+      SubSerial: ''  # int
+      totMergedPersonID: ''  # bigint
+      totMergedPersonID_Inventory: ''  # bigint
+      DocumentNo: ''  # int
+      ExecDate: ''  # int
+      totDataBaseRecordStatusID: ''  # bigint
+      HrsEmployeeID_Visitor: ''  # int
+      scuUserID_InsertFirst: ''  # int
+      Date_InsertFirst: ''  # datetime
+      scuUserID_UpdateLast: ''  # int
+      Date_UpdateLast: ''  # datetime
+      DocumentFinalAmount: ''  # decimal
+      SaleDocumentDetailID: ''  # bigint
+      invProductID: ''  # bigint
+      crmContactAddressID: ''  # bigint
+      QtySale: ''  # decimal
+      AmountCost: ''  # decimal
+      AmountPrice: ''  # decimal
+      AmountUserPrice: ''  # decimal
+      TaxAndToll: ''  # numeric
+      AmountDiscount: ''  # numeric
+      AmountAdditional: ''  # numeric
+      Transport: ''  # numeric
+      DetailFinalAmount: ''  # numeric
+      FinalDueDate: ''  # int
+      DueRespiteDays: ''  # smallint
+      DetailRespiteDays: ''  # smallint
+      IsReserved: ''  # bit
+      Hash: ''  # varbinary
+      invProductDetailID: ''  # bigint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.FactOrder_Stage:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      SaleDocument_Key: ''  # int
+      SaleDocumentID: ''  # bigint
+      SaleDocumentScuCmpyDurID: ''  # int
+      OprTypeCatch_Key: ''  # int
+      totCostCenterID: ''  # bigint
+      Serial: ''  # int
+      SubSerial: ''  # int
+      totMergedPersonID: ''  # bigint
+      totMergedPersonID_Inventory: ''  # bigint
+      DocumentNo: ''  # int
+      ExecDate: ''  # int
+      totDataBaseRecordStatusID: ''  # bigint
+      HrsEmployeeID_Visitor: ''  # int
+      scuUserID_InsertFirst: ''  # int
+      Date_InsertFirst: ''  # datetime
+      scuUserID_UpdateLast: ''  # int
+      Date_UpdateLast: ''  # datetime
+      DocumentFinalAmount: ''  # decimal
+      SaleDocumentDetailID: ''  # bigint
+      invProductID: ''  # bigint
+      crmContactAddressID: ''  # bigint
+      QtySale: ''  # decimal
+      AmountCost: ''  # decimal
+      AmountPrice: ''  # decimal
+      AmountUserPrice: ''  # decimal
+      TaxAndToll: ''  # numeric
+      AmountDiscount: ''  # numeric
+      AmountAdditional: ''  # numeric
+      Transport: ''  # numeric
+      DetailFinalAmount: ''  # numeric
+      FinalDueDate: ''  # int
+      DueRespiteDays: ''  # smallint
+      DetailRespiteDays: ''  # smallint
+      IsReserved: ''  # bit
+      Hash_stage: ''  # varbinary
+      invProductDetailID: ''  # bigint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.FactPrize:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      SaleDocumentPolicyItemID_Key: ''  # bigint
+      saleDocumentPolicyItemID: ''  # bigint
+      saleDocumentDetailID: ''  # bigint
+      invProductID_prize: ''  # bigint
+      invProductDetailID_Prize: ''  # bigint
+      ExecDate: ''  # int
+      Type: ''  # int
+      QtyPrize: ''  # numeric
+      AmountPrice: ''  # numeric
+      IsSystem: ''  # int
+      Hash: ''  # varbinary
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.FactPrize_Stage:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      saleDocumentPolicyItemID: ''  # bigint
+      saleDocumentDetailID: ''  # bigint
+      invProductID_prize: ''  # bigint
+      invProductDetailID_Prize: ''  # bigint
+      ExecDate: ''  # int
+      Type: ''  # int
+      QtyPrize: ''  # numeric
+      AmountPrice: ''  # numeric
+      IsSystem: ''  # int
+      Hash_Stage: ''  # varbinary
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.FactReserved:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      SaleDocumentID: ''  # bigint
+      totCostCenterID: ''  # bigint
+      totMergedPersonID_Inventory: ''  # bigint
+      totMergedPersonID: ''  # bigint
+      ExecDate: ''  # int
+      saleDocumentDetailID: ''  # bigint
+      Qty: ''  # numeric
+      invProductID: ''  # bigint
+      invProductDetailID: ''  # bigint
+      salechannel: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.FactSalary:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      hrsPayRollArticleValue_Key: ''  # bigint
+      hrsPayRollArticleValueID: ''  # bigint
+      hrsEmployeeDetailsID: ''  # bigint
+      Date_Execution: ''  # int
+      hrsPayRollArticleID: ''  # int
+      Value: ''  # numeric
+      Hash: ''  # varbinary
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.FactSalary_Stage:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      hrsPayRollArticleValueID: ''  # bigint
+      hrsEmployeeDetailsID: ''  # bigint
+      Date_Execution: ''  # int
+      hrsPayRollArticleID: ''  # int
+      Value: ''  # numeric
+      Hash_Stage: ''  # varbinary
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.FactSale:
+    purpose: ریز اقلام فروش؛ منبع اصلی درآمد، مقدار فروش و بهای تمام‌شده
+    grain: SaleDocumentDetailID — یک ردیف به ازای هر قلم فاکتور فروش، نه هر فاکتور
+    notes: >-
+      ExecDate عدد تاریخ شمسی است (مثل 14030101)، نه تاریخ میلادی؛ برای ماه و سال
+      با Dim_Date.ShamsiDateNumber جوین کن. برای جمع درآمد سطح فاکتور از
+      DocumentFinalAmount با DISTINCT روی SaleDocumentID استفاده کن، وگرنه
+      دوبار می‌شماری.
+    columns:
+      SaleDocument_key: ''  # bigint
+      SaleDocumentID: شناسه فاکتور فروش؛ چند ردیف دارد
+      SaleDocumentScuCmpyDurID: ''  # int
+      OprTypeCatch_Key: ''  # int
+      totCostCenterID: مرکز هزینه / شعبه
+      Serial: ''  # int
+      SubSerial: ''  # int
+      totMergedPersonID: شناسه مشتری؛ به Dim_Customer.SaleCustomerMergedPersonID وصل می‌شود
+      totMergedPersonID_Inventory: ''  # bigint
+      DocumentNo: ''  # int
+      ExecDate: تاریخ شمسی به شکل عدد YYYYMMDD
+      hrsEmployeeID_Visitor: ویزیتور فروش
+      saleChannelID: ''  # int
+      crmContactAddressID: ''  # bigint
+      saleDocumentID_Order: ''  # bigint
+      totDataBaseRecordStatusID: ''  # bigint
+      scuUserID_InsertFirst: ''  # int
+      Date_InsertFirst: ''  # datetime
+      scuUserID_UpdateLast: ''  # int
+      Date_UpdateLast: ''  # datetime
+      DocumentFinalAmount: مبلغ نهایی کل فاکتور؛ در هر ردیف تکرار شده
+      SaleDocumentDetailID: کلید قلم فاکتور (grain این جدول)
+      saleDocumentDetailID_Order: ''  # bigint
+      saleDocumentDetailID_Invoice: ''  # bigint
+      invProductID: شناسه کالا؛ به Dim_Product.ProductID
+      invProductDetailID: ''  # bigint
+      QtySale: مقدار فروش‌رفته
+      AmountCost: بهای تمام‌شده
+      AmountPrice: مبلغ فروش قبل از تخفیف
+      AmountUserPrice: ''  # numeric
+      AmountCostFee: ''  # bigint
+      AmountPriceFee: ''  # bigint
+      AmountUserPriceFee: ''  # bigint
+      TaxAndToll: مالیات و عوارض
+      AmountDiscount: تخفیف
+      AmountAdditional: ''  # numeric
+      Transport: کرایه حمل
+      FinalAmount: مبلغ نهایی این قلم پس از تخفیف و مالیات
+      FinalDueDate: سررسید، به شکل تاریخ شمسی عددی
+      DueRespiteDays: ''  # int
+      DetailRespiteDays: ''  # int
+      DescriptionRespiteDays: ''  # int
+      DocumentFinalDueDate: ''  # int
+      DocumentFinalRespiteDays: ''  # bigint
+      saleDocumentDetailIDF: ''  # bigint
+      ExecDateF: ''  # int
+      invProductIDReturn: ''  # bigint
+      invProductDetailIDReturn: ''  # bigint
+      FinalAmountReturn: مبلغ مرجوعی
+      AmountCostReturn: ''  # numeric
+      AmountPriceReturn: ''  # numeric
+      AmountUserPriceReturn: ''  # numeric
+      AmountDiscountReturn: ''  # numeric
+      AmountAdditionalReturn: ''  # numeric
+      TaxAndTollReturn: ''  # numeric
+      QtySaleReturn: مقدار مرجوع‌شده
+      DiscountSherkati: ''  # numeric
+      Hash: اثر انگشت ردیف؛ در تحلیل استفاده نکن
+      RealRespiteDay: ''  # int
+      IsReserved: پیش‌فاکتور/رزرو است، نه فروش قطعی
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.FactSale_Stage:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      SaleDocumentID: ''  # bigint
+      SaleDocumentScuCmpyDurID: ''  # int
+      OprTypeCatch_Key: ''  # int
+      totCostCenterID: ''  # bigint
+      Serial: ''  # int
+      SubSerial: ''  # int
+      totMergedPersonID: ''  # bigint
+      totMergedPersonID_Inventory: ''  # bigint
+      DocumentNo: ''  # int
+      ExecDate: ''  # int
+      hrsEmployeeID_Visitor: ''  # bigint
+      saleChannelID: ''  # int
+      crmContactAddressID: ''  # bigint
+      saleDocumentID_Order: ''  # bigint
+      totDataBaseRecordStatusID: ''  # bigint
+      scuUserID_InsertFirst: ''  # int
+      Date_InsertFirst: ''  # datetime
+      scuUserID_UpdateLast: ''  # int
+      Date_UpdateLast: ''  # datetime
+      DocumentFinalAmount: ''  # numeric
+      SaleDocumentDetailID: ''  # bigint
+      saleDocumentDetailID_Order: ''  # bigint
+      saleDocumentDetailID_Invoice: ''  # bigint
+      invProductID: ''  # bigint
+      invProductDetailID: ''  # bigint
+      QtySale: ''  # numeric
+      AmountCost: ''  # numeric
+      AmountPrice: ''  # numeric
+      AmountUserPrice: ''  # numeric
+      AmountCostFee: ''  # bigint
+      AmountPriceFee: ''  # bigint
+      AmountUserPriceFee: ''  # bigint
+      TaxAndToll: ''  # numeric
+      AmountDiscount: ''  # numeric
+      AmountAdditional: ''  # numeric
+      Transport: ''  # numeric
+      FinalAmount: ''  # numeric
+      FinalDueDate: ''  # int
+      DueRespiteDays: ''  # int
+      DetailRespiteDays: ''  # int
+      DescriptionRespiteDays: ''  # int
+      DocumentFinalDueDate: ''  # int
+      DocumentFinalRespiteDays: ''  # bigint
+      saleDocumentDetailIDF: ''  # bigint
+      ExecDateF: ''  # int
+      invProductIDReturn: ''  # bigint
+      invProductDetailIDReturn: ''  # bigint
+      FinalAmountReturn: ''  # numeric
+      AmountCostReturn: ''  # numeric
+      AmountPriceReturn: ''  # numeric
+      AmountUserPriceReturn: ''  # numeric
+      AmountDiscountReturn: ''  # numeric
+      AmountAdditionalReturn: ''  # numeric
+      TaxAndTollReturn: ''  # numeric
+      QtySaleReturn: ''  # numeric
+      DiscountSherkati: ''  # numeric
+      Hash_stage: ''  # varbinary
+      RealRespiteDay: ''  # int
+      IsReserved: ''  # bit
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.FactTag:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      totTag_Key: ''  # int
+      totTagID: ''  # int
+      scuCompanyID: ''  # int
+      totDatabaseObjectID: ''  # bigint
+      totDatabaseObjectName: ''  # nvarchar
+      Caption: ''  # nvarchar
+      ParentID: ''  # bigint
+      totTagDefinitionID: ''  # bigint
+      totTagDefinitionCode: ''  # nvarchar
+      totTagDefinitionName: ''  # nvarchar
+      totScheduleID: ''  # bigint
+      totScheduleName: ''  # nvarchar
+      scuUserID_InsertFirst: ''  # int
+      Date_InsertFirst: ''  # datetime
+      scuUserID_UpdateLast: ''  # int
+      Date_UpdateLast: ''  # datetime
+      Hash: ''  # varbinary
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.FactTag_DeleteRecord_SCD:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      ID: ''  # bigint
+      totTagID: ''  # int
+      scuCompanyID: ''  # int
+      totDatabaseObjectID: ''  # bigint
+      totDatabaseObjectName: ''  # nvarchar
+      Caption: ''  # nvarchar
+      ParentID: ''  # bigint
+      totTagDefinitionID: ''  # bigint
+      totTagDefinitionCode: ''  # nvarchar
+      totTagDefinitionName: ''  # nvarchar
+      totScheduleID: ''  # bigint
+      totScheduleName: ''  # nvarchar
+      scuUserID_InsertFirst: ''  # int
+      Date_InsertFirst: ''  # datetime
+      scuUserID_UpdateLast: ''  # int
+      Date_UpdateLast: ''  # datetime
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.FactTag_Stage:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      totTagID: ''  # int
+      scuCompanyID: ''  # int
+      totDatabaseObjectID: ''  # bigint
+      totDatabaseObjectName: ''  # nvarchar
+      Caption: ''  # nvarchar
+      ParentID: ''  # bigint
+      totTagDefinitionID: ''  # bigint
+      totTagDefinitionCode: ''  # nvarchar
+      totTagDefinitionName: ''  # nvarchar
+      totScheduleID: ''  # bigint
+      totScheduleName: ''  # nvarchar
+      scuUserID_InsertFirst: ''  # int
+      Date_InsertFirst: ''  # datetime
+      scuUserID_UpdateLast: ''  # int
+      Date_UpdateLast: ''  # datetime
+      Hash_Stage: ''  # varbinary
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.FactTransport:
+    purpose: ریز حمل‌ونقل و توزیع؛ هزینه و وضعیت تحویل هر محموله
+    grain: یک ردیف به ازای هر ردیف حمل
+    notes: برای هزینهٔ حمل در فاکتور فروش، FactSale.Transport را ببین؛ این جدول عملیات توزیع را توصیف می‌کند.
+    columns:
+      invDocumentTransport_Key: ''  # bigint
+      invDocumentTransportID: ''  # bigint
+      totCostCenterID: ''  # bigint
+      Code: ''  # nvarchar
+      ExecDate: ''  # int
+      Date_InsertFirst_time: ''  # varchar
+      Date_InsertFirst_date: ''  # nvarchar
+      ExitPermission_time: ''  # varchar
+      ExitPermission_Date: ''  # nvarchar
+      hrsEmployeeID_Driver: ''  # bigint
+      hrsEmployeeID_Visitor: ''  # bigint
+      hrsEmployeeID_Worker1: ''  # bigint
+      totVehicleID: ''  # bigint
+      totDatabaseRecordStatusID: ''  # bigint
+      invDocumentTransportDetailID: ''  # bigint
+      invDocumentID: ''  # bigint
+      invTransportDocumentStatusID: ''  # smallint
+      chqCollectStatusID: ''  # smallint
+      totReasonID: ''  # smallint
+      Date_InsertFirst_detail: ''  # nvarchar
+      time_InsertFirst_detail: ''  # varchar
+      scuUserID_InsertFirst: ''  # int
+      Date_UpdateLast: ''  # nvarchar
+      time_UpdateLast: ''  # varchar
+      scuUserID_UpdateLast: ''  # int
+      saleDocumentID: ''  # bigint
+      Hash: ''  # varbinary
+      saleChannelID: ''  # int
+      totMergedPersonID: ''  # bigint
+      InvoiceSubSerial: ''  # int
+      InvoiceDate_InsertFirst: ''  # datetime
+      InvoiceExecDate: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.FactTransport_Stage:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      invDocumentTransportID: ''  # bigint
+      totCostCenterID: ''  # bigint
+      Code: ''  # nvarchar
+      ExecDate: ''  # int
+      Date_InsertFirst_time: ''  # varchar
+      Date_InsertFirst_date: ''  # nvarchar
+      ExitPermission_time: ''  # varchar
+      ExitPermission_Date: ''  # nvarchar
+      hrsEmployeeID_Driver: ''  # bigint
+      hrsEmployeeID_Visitor: ''  # bigint
+      hrsEmployeeID_Worker1: ''  # bigint
+      totVehicleID: ''  # bigint
+      totDatabaseRecordStatusID: ''  # bigint
+      invDocumentTransportDetailID: ''  # bigint
+      invDocumentID: ''  # bigint
+      invTransportDocumentStatusID: ''  # smallint
+      chqCollectStatusID: ''  # smallint
+      totReasonID: ''  # smallint
+      Date_InsertFirst_detail: ''  # nvarchar
+      time_InsertFirst_detail: ''  # varchar
+      scuUserID_InsertFirst: ''  # int
+      Date_UpdateLast: ''  # nvarchar
+      time_UpdateLast: ''  # varchar
+      scuUserID_UpdateLast: ''  # int
+      saleDocumentID: ''  # bigint
+      Hash_Stage: ''  # varbinary
+      InvoiceExecDate: ''  # int
+      InvoiceDate_InsertFirst: ''  # datetime
+      InvoiceSubSerial: ''  # int
+      totMergedPersonID: ''  # bigint
+      saleChannelID: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Factinv:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      invDocument_Key: ''  # bigint
+      invDocumentID: ''  # bigint
+      invDocumentDetailID: ''  # bigint
+      totMergedPersonID_Inventory: ''  # bigint
+      Serial: ''  # int
+      ConfimationNo: ''  # int
+      totCostCenterID: ''  # bigint
+      OprType_Key: ''  # int
+      totMergedPersonTypeID: ''  # bigint
+      totMergedPersonID: ''  # bigint
+      ExecutionDate: ''  # int
+      totParentTypeID: ''  # bigint
+      ParentID: ''  # bigint
+      AmountDiscountDocument: ''  # numeric
+      AmountAdditionalDocument: ''  # numeric
+      totReasonID: ''  # smallint
+      invTransportDocumentID: ''  # bigint
+      invProductID: ''  # bigint
+      invProductDetailID: ''  # bigint
+      Qty: ''  # numeric
+      AmountCost: ''  # numeric
+      AmountPrice: ''  # numeric
+      AmountUserPrice: ''  # numeric
+      AmountAdditional: ''  # numeric
+      AmountDiscount: ''  # numeric
+      saleDocumentDetailID: ''  # bigint
+      saleDocumentDetailID_Return: ''  # bigint
+      ParentinvDocumentDetailID: ''  # bigint
+      IsTransfer: ''  # int
+      Hash: ''  # varbinary
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Factor99:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      CreateDate: ''  # float
+      ExecDate_f: ''  # float
+      FinalAmount: ''  # float
+      ID: ''  # float
+      invOperationID: ''  # float
+      Serial: ''  # float
+      totMergedPersonID: ''  # float
+      RespiteDays: ''  # float
+      MinDue: ''  # float
+      chqDocumentID: ''  # float
+      Amount: ''  # float
+      mablagchek: ''  # float
+      chqDocumentTypeID: ''  # float
+      chqOperationID_Last: ''  # float
+      PardakhtiType: ''  # float
+      ExecutionDate_chq: ''  # float
+      ExecutionDate: ''  # float
+      splySuppliesID: ''  # float
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.FleetDeliveryDate:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      totCityID: ''  # bigint
+      scuUserID_InsertFirst: ''  # int
+      ParentID: ''  # bigint
+      ID: ''  # int
+      WeekDayflag: ''  # int
+      WeekDayName: ''  # nvarchar
+      Date_InsertFirst: ''  # datetime
+      dayID: ''  # int
+      InsertShamsiDate: ''  # nvarchar
+      DeliveryDate: ''  # nvarchar
+      DaysUntilDelivery: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.HistoricalMilanDW:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      SnapshotDateKey: ''  # int
+      CustomerID: ''  # int
+      ProductID: ''  # int
+      TotalOpenBalance_Matured: ''  # decimal
+      Balance_Matured_1Month: ''  # decimal
+      Balance_Matured_2Month: ''  # decimal
+      Balance_Matured_3Month: ''  # decimal
+      Balance_Matured_4Month: ''  # decimal
+      Balance_Matured_GT_4Month: ''  # decimal
+      TotalOpenBalance_Unmatured_GT_4Month: ''  # decimal
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Historical_DW:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      SnapshotDateKey: ''  # int
+      CustomerID: ''  # bigint
+      ProductID: ''  # bigint
+      TotalOpenBalance_Matured: ''  # bigint
+      Balance_Matured_W_LT_4: ''  # bigint
+      Balance_Matured_W_4_12: ''  # bigint
+      Balance_Matured_W_12_24: ''  # bigint
+      Balance_Matured_W_24_36: ''  # bigint
+      Balance_Matured_W_GT_36: ''  # bigint
+      TotalOpenBalance_Unmatured_GE_8: ''  # bigint
+      Balance_Unmatured_W_8_16: ''  # bigint
+      Balance_Unmatured_W_GT_16: ''  # bigint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Historical_MilanDW:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      SnapshotDateKey: ''  # int
+      CustomerID: ''  # int
+      ProductID: ''  # int
+      TotalOpenBalance_Matured: ''  # decimal
+      Balance_Matured_1Month: ''  # decimal
+      Balance_Matured_2Month: ''  # decimal
+      Balance_Matured_3Month: ''  # decimal
+      Balance_Matured_4Month: ''  # decimal
+      Balance_Matured_GT_4Month: ''  # decimal
+      TotalOpenBalance_Unmatured_GT_4Month: ''  # decimal
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.IndexMaintenanceLog:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      LogID: ''  # int
+      RunDate: ''  # datetime2
+      SchemaName: ''  # sysname
+      TableName: ''  # sysname
+      IndexName: ''  # sysname
+      FragBefore: ''  # decimal
+      PageCount: ''  # bigint
+      ActionTaken: ''  # varchar
+      StartTime: ''  # datetime2
+      DurationSec: ''  # int
+      ErrorMessage: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.InvProduct_forje:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      InvCode: ''  # int
+      CashForje: ''  # int
+      NonCashForje: ''  # int
+      Rana: ''  # int
+      Nasim: ''  # int
+      Sahar: ''  # int
+      FromDate: ''  # int
+      ToDate: ''  # int
+      ForjeType: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Lookup:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      ID: ''  # bigint
+      scuCmpyDurID: ''  # int
+      invOperationID: ''  # bigint
+      totCostCenterID: ''  # bigint
+      Serial: ''  # int
+      totBusinessPartitionID: ''  # smallint
+      SubSerial: ''  # int
+      invInventoryID: ''  # bigint
+      totMergedPersonID_Inventory: ''  # bigint
+      DocumentNo: ''  # int
+      CreateDate: ''  # int
+      ExecDate: ''  # int
+      totMergedPersonID: ''  # bigint
+      totParentTypeID: ''  # bigint
+      ParentID: ''  # bigint
+      Desc: ''  # nvarchar
+      AmountDiscount: ''  # numeric
+      AmountAdditional: ''  # numeric
+      salePolicyItemDetailID: ''  # bigint
+      hrsEmployeeID_Visitor: ''  # bigint
+      saleDocumentTypeID: ''  # smallint
+      saleDocumentCatchMethodID: ''  # smallint
+      saleChannelID: ''  # int
+      saleTourPackageID: ''  # bigint
+      crmContactAddressID: ''  # bigint
+      saleDocumentID_Order: ''  # bigint
+      Serial_Invoice_Reserved: ''  # int
+      totDataBaseRecordStatusID: ''  # bigint
+      scuUserID_InsertFirst: ''  # int
+      Date_InsertFirst: ''  # datetime
+      scuUserID_UpdateLast: ''  # int
+      Date_UpdateLast: ''  # datetime
+      rowguid: ''  # uniqueidentifier
+      SubSerial_Invoice_Reserved: ''  # int
+      ExecDate_Invoice_Reserved: ''  # int
+      Reference: ''  # nvarchar
+      ExpireDate: ''  # int
+      IsCalcPrize: ''  # bit
+      IsDiscountTax: ''  # bit
+      totDataBaseRecordStatusID_Calculated: ''  # bigint
+      Status_Transaction: ''  # tinyint
+      IsReserved: ''  # bit
+      FinalAmount: ''  # numeric
+      PrizeCalcNecessary: ''  # bit
+      PrintCount: ''  # smallint
+      ReturnableStatus: ''  # smallint
+      invProductReturnStatusID: ''  # smallint
+      crmContractID: ''  # bigint
+      totMergedPersonID_Second: ''  # bigint
+      totInsuranceCompanyID: ''  # bigint
+      Prescription_No: ''  # nvarchar
+      Prescription_Date: ''  # int
+      Prescription_ExpireDate: ''  # int
+      Prescription_Booklet_ExpireDate: ''  # int
+      X: ''  # numeric
+      Y: ''  # numeric
+      Distance: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.MilanTazminEmza:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      Id: ''  # int
+      Code: ''  # nvarchar
+      Amount: ''  # bigint
+      SarresidDate: ''  # int
+      EmzaDate: ''  # int
+      ttID: ''  # bigint
+      ttName: ''  # nvarchar
+      documentTypeID: ''  # int
+      BankName: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Rent:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      ID: ''  # int
+      Name: ''  # nvarchar
+      CenterID: ''  # int
+      ExecutionDate: ''  # int
+      ExpirationDate: ''  # int
+      PaidDay: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.RentDetail:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      ID: ''  # int
+      RentID: ''  # int
+      ExecutionDate: ''  # int
+      RentAmount: ''  # bigint
+      TaxAmount: ''  # bigint
+      isPaid: ''  # bit
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.SLA_FORM:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      PersonCode: ''  # int
+      FromDate: ''  # int
+      ToDate: ''  # int
+      CenterID: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.SaleDoc:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      ID: ''  # bigint
+      invOperationID: ''  # bigint
+      totCostCenterID: ''  # bigint
+      CreateDate: ''  # int
+      ExecDate: ''  # int
+      totMergedPersonID: ''  # bigint
+      totParentTypeID: ''  # bigint
+      ParentID: ''  # bigint
+      AmountDiscount: ''  # numeric
+      AmountAdditional: ''  # numeric
+      hrsEmployeeID_Visitor: ''  # bigint
+      saleDocumentTypeID: ''  # smallint
+      saleDocumentCatchMethodID: ''  # smallint
+      saleChannelID: ''  # int
+      saleDocumentID_Order: ''  # bigint
+      ExpireDate: ''  # int
+      IsDiscountTax: ''  # bit
+      FinalAmount: ''  # numeric
+      X: ''  # numeric
+      Y: ''  # numeric
+      Distance: ''  # int
+      FinalAmount_Return: ''  # numeric
+      ExecDate_Return: ''  # int
+      Hash: ''  # varbinary
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.SaleDoc_Stage:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      ID: ''  # bigint
+      invOperationID: ''  # bigint
+      totCostCenterID: ''  # bigint
+      CreateDate: ''  # int
+      ExecDate: ''  # int
+      totMergedPersonID: ''  # bigint
+      totParentTypeID: ''  # bigint
+      ParentID: ''  # bigint
+      AmountDiscount: ''  # numeric
+      AmountAdditional: ''  # numeric
+      hrsEmployeeID_Visitor: ''  # bigint
+      saleDocumentTypeID: ''  # smallint
+      saleDocumentCatchMethodID: ''  # smallint
+      saleChannelID: ''  # int
+      saleDocumentID_Order: ''  # bigint
+      ExpireDate: ''  # int
+      IsDiscountTax: ''  # bit
+      FinalAmount: ''  # numeric
+      X: ''  # numeric
+      Y: ''  # numeric
+      Distance: ''  # int
+      FinalAmount_Return: ''  # numeric
+      ExecDate_Return: ''  # int
+      Hash: ''  # varbinary
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.SaleProductPolicy:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      invProductID: ''  # bigint
+      invProductCode: ''  # bigint
+      salePolicyCircularID: ''  # int
+      ExecutionDate: ''  # int
+      ExpirationDate: ''  # int
+      Reference: ''  # nvarchar
+      totDataBaseRecordStatusID: ''  # bigint
+      totDataBaseRecordStatusName: ''  # nvarchar
+      Sequence: ''  # smallint
+      Priority: ''  # tinyint
+      salepolicyItemName: ''  # nvarchar
+      salePolicyItemDetailName: ''  # nvarchar
+      salecircularconditionID: ''  # int
+      conditionDescription: ''  # nvarchar
+      ConditionText: ''  # nvarchar
+      IsRespite: ''  # bit
+      conditionDetailText: ''  # nvarchar
+      ConditionType: ''  # tinyint
+      totMergedPersonID: ''  # bigint
+      saleDocumentTypeID: ''  # smallint
+      Expired: ''  # int
+      Row_Number: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.TTAC:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      ReportYear: ''  # int
+      IRC: ''  # nvarchar
+      GenericCode: ''  # int
+      GenericName: ''  # nvarchar
+      DistributionCompanyName: ''  # nvarchar
+      BrandLatinName: ''  # nvarchar
+      BrandName: ''  # nvarchar
+      PersianMonth: ''  # nvarchar
+      SalesPackageCount: ''  # bigint
+      SalesQuantity: ''  # bigint
+      QuantityPerPackage: ''  # int
+      SupplierToDistributorPrice: ''  # numeric
+      DistributorToPharmacyPrice: ''  # numeric
+      ConsumerSalePrice: ''  # numeric
+      SalePriceToDistributor: ''  # numeric
+      SalePriceToPharmacy: ''  # numeric
+      SalePriceToConsumer: ''  # numeric
+      SupplierCompanyName: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.TargetVisitor_Report:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      full_name: ''  # nvarchar
+      HrsEmployeeCode: ''  # nvarchar
+      totCostCenterName: ''  # nvarchar
+      ZoneManagerName: ''  # nvarchar
+      SupervisorName: ''  # nvarchar
+      Sale_Amount: ''  # bigint
+      Net_Sale_V_amount: ''  # bigint
+      rank3: ''  # int
+      Target_Visitor_CurrentMonth_amount1: ''  # bigint
+      Achieve_Visitor_CurrentMonth1: ''  # float
+      TarazCollected: ''  # float
+      Normalize_Target_Bonus: ''  # float
+      unique_sale_customers: ''  # int
+      visitors_customer_count: ''  # int
+      Customer_Coverage: ''  # float
+      taraz2: ''  # float
+      Normalize_Customer_Coverage: ''  # float
+      Invoice_Detail_Counts: ''  # int
+      invoice_count: ''  # int
+      invoice_average_row: ''  # float
+      taraz3: ''  # float
+      Normalize_Avg_Line_per_Factor: ''  # float
+      CustomersTovisitors: ''  # float
+      taraz4: ''  # float
+      Normalize_CustomersToVisitors: ''  # float
+      ReturnedAmount: ''  # bigint
+      sales_returned_ratio: ''  # float
+      taraz5: ''  # float
+      Normalize_Sales_Returned_Ratio: ''  # float
+      amountchqN: ''  # bigint
+      Returned_Checks_to_Total_Sales_Ratio: ''  # float
+      taraz6: ''  # float
+      Normalize_Returned_Checks_to_Total_Sales_Ratio: ''  # float
+      CreditTarget: ''  # bigint
+      CreditMeasure: ''  # float
+      taraz7: ''  # float
+      Normalize_Credit: ''  # float
+      NonCredit_Target_Sum: ''  # bigint
+      NonCredit_Collection_Sum: ''  # bigint
+      NonCreditMeasure: ''  # float
+      taraz8: ''  # float
+      Normalize_NonCredit: ''  # float
+      sale_product: ''  # int
+      Stock_Product_Counts: ''  # int
+      Average_Monthly_Inventory_Movement_Item_Count: ''  # float
+      taraz9: ''  # float
+      Normalize_Avg_Monthly_Inv_Movement: ''  # float
+      Sherkat_Takidi_Sum: ''  # bigint
+      taraz10: ''  # float
+      Normalize_Sherkat_Takidi: ''  # float
+      Product_Takidi_Sum: ''  # bigint
+      taraz11: ''  # float
+      Normalize_Product_Takidi: ''  # float
+      Normalize_On_Time_Cheque_Score: ''  # float
+      taraz12: ''  # float
+      on_time_cheque_bonus2: ''  # float
+      SumBonus: ''  # float
+      taraztotal: ''  # float
+      CreditVosoo1l: ''  # bigint
+      SalMah: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.TransportStatus:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      SaleDocumentID: ''  # int
+      DateDist: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.UnidentifiedDeposits:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      chqDocumentID: ''  # bigint
+      Amount: ''  # numeric
+      TahvilDate: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VWGetInventoryStatus:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      BranchName: ''  # nvarchar
+      ProductName: ''  # nvarchar
+      SupplierName: ''  # nvarchar
+      InventoryDate: ''  # int
+      InventoryType: ''  # nvarchar
+      InventoryName: ''  # nvarchar
+      IsCentralInventory: ''  # bit
+      TotalInventoryQuantity: ''  # decimal
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_AI_GetCustomerPaymentDetailbyInvoice:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      CustomerName: ''  # nvarchar
+      CustomerCode: ''  # nchar
+      CustomerProvince: ''  # nvarchar
+      CustomerCity: ''  # nvarchar
+      CustomerDepartment: ''  # nvarchar
+      InvoiceNumber: ''  # int
+      InvoiceDate: ''  # int
+      InvoiceAmount: ''  # numeric
+      PaymentDate: ''  # int
+      PaymentAmount: ''  # numeric
+      RemainAmount: ''  # numeric
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_AI_GetSalesDetailbyCustomers:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      BranchName: ''  # nvarchar
+      ProductName: ''  # nvarchar
+      ProductCode: ''  # nchar
+      ProductShape: ''  # nvarchar
+      SupplierName: ''  # nvarchar
+      InvoiceDate: ''  # int
+      CustomerName: ''  # nvarchar
+      CustomerDepartment: ''  # nvarchar
+      CustomerProvince: ''  # nvarchar
+      CustomerCity: ''  # nvarchar
+      CustomerCode: ''  # nchar
+      TotalSalesQuantity: ''  # numeric
+      TotalSalesAmount: ''  # numeric
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_AllCheque:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      chqDocumentID: ''  # bigint
+      totCostCenterID: ''  # bigint
+      Code: ''  # nvarchar
+      amount: ''  # numeric
+      SarResidDate: ''  # int
+      TahvilDate: ''  # int
+      totBankBranchID: ''  # bigint
+      AccountNumber: ''  # nvarchar
+      saleDocumentID_Return: ''  # bigint
+      chqDocumentDetailID_Last: ''  # bigint
+      chqOperationID_Last: ''  # bigint
+      chqOperation_Last_date: ''  # int
+      totMergedPersonID: ''  # bigint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_AllCheque_Supplier:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      chqDocumentID: ''  # bigint
+      totCostCenterID: ''  # bigint
+      Code: ''  # nvarchar
+      Amount: ''  # numeric
+      SarResidDate: ''  # int
+      TahvilDate: ''  # int
+      chqDocumentDetailID_Last: ''  # bigint
+      chqOperationID_Last: ''  # bigint
+      chqOperation_Last_date: ''  # int
+      totMergedPersonID: ''  # bigint
+      bankName: ''  # nvarchar
+      NotAllocation: ''  # numeric
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_ChqItems:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      UniqueID: ''  # bigint
+      SaleDocumentDetailID: ''  # bigint
+      chqDocumentID: ''  # bigint
+      chqDocumentCode: ''  # nvarchar
+      chqDocumentTypeID: ''  # bigint
+      chqOperationID_Last: ''  # bigint
+      ChequeAmount: ''  # bigint
+      Amount: ''  # bigint
+      AmountW: ''  # numeric
+      AmountWSupplier: ''  # numeric
+      SarresidDate: ''  # int
+      TahvilDate: ''  # int
+      VosolDate: ''  # int
+      SabtSayadDate: ''  # int
+      DiscountFlag: ''  # int
+      MilanDiscountFlag: ''  # int
+      SaleDocumentID: ''  # bigint
+      FactorDate: ''  # int
+      FactorDueDate: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_ChqItems2:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      UniqueID: ''  # bigint
+      SaleDocumentDetailID: ''  # bigint
+      chqDocumentID: ''  # bigint
+      chqDocumentCode: ''  # nvarchar
+      chqDocumentTypeID: ''  # bigint
+      chqOperationID_Last: ''  # bigint
+      ChequeAmount: ''  # numeric
+      Amount: ''  # numeric
+      AmountW: ''  # numeric
+      AmountWSupplier: ''  # numeric
+      SarresidDate: ''  # int
+      TahvilDate: ''  # int
+      VosolDate: ''  # int
+      SabtSayadDate: ''  # int
+      DiscountFlag: ''  # int
+      MilanDiscountFlag: ''  # int
+      SaleDocumentID: ''  # bigint
+      FactorDate: ''  # int
+      FactorDueDate: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_CreditChq:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      chqDocumentID: ''  # bigint
+      totCostCenterID: ''  # bigint
+      Code: ''  # nvarchar
+      amount: ''  # numeric
+      SarResidDate: ''  # int
+      TahvilDate: ''  # int
+      chqDocumentDetailID_Last: ''  # bigint
+      chqOperationID_Last: ''  # bigint
+      chqOperation_Last_date: ''  # int
+      totMergedPersonID: ''  # bigint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_CustomerActiveLocation:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      CustomerID: ''  # bigint
+      crmContactID: ''  # bigint
+      crmContactAddressID: ''  # bigint
+      Address: ''  # nvarchar
+      totCityID: ''  # bigint
+      X: ''  # numeric
+      Y: ''  # numeric
+      SCD_StartDate: ''  # datetime
+      rowNum: ''  # bigint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_CustomerVisitorSCD:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      CustomerVisitorSK: ''  # bigint
+      CustomermergedID: ''  # bigint
+      VisitorHrsID: ''  # bigint
+      VisitorCode: ''  # int
+      StartDate: ''  # nvarchar
+      EndDate: ''  # nvarchar
+      IsCurrent: ''  # bit
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_DimBank:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      BankCode: ''  # int
+      BankName: ''  # nvarchar
+      MergedPersonID: ''  # int
+      BranchName: ''  # nvarchar
+      code: ''  # nchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_DimChq:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      UniqueID: ''  # bigint
+      chqDocumentID: ''  # bigint
+      Code: ''  # nvarchar
+      ChequeAmount: ''  # numeric
+      ttID: ''  # bigint
+      ttAmount: ''  # numeric
+      TahvilDate: ''  # int
+      SarresidDate: ''  # int
+      VosolDate: ''  # int
+      SabtSayadDate: ''  # int
+      chqOperationID_Last: ''  # bigint
+      chqDocumentTypeID: ''  # bigint
+      totCostCenterID: ''  # bigint
+      DiscountFlag: ''  # int
+      MilanDiscountFlag: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_DimChq2:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      UniqueID: ''  # bigint
+      chqDocumentID: ''  # bigint
+      Code: ''  # nvarchar
+      ChequeAmount: ''  # numeric
+      ttID: ''  # bigint
+      ttAmount: ''  # numeric
+      TahvilDate: ''  # int
+      SarresidDate: ''  # int
+      VosolDate: ''  # int
+      SabtSayadDate: ''  # int
+      chqOperationID_Last: ''  # bigint
+      chqDocumentTypeID: ''  # bigint
+      totCostCenterID: ''  # bigint
+      DiscountFlag: ''  # int
+      MilanDiscountFlag: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_DimCustomer:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      saleCustomerID: ''  # bigint
+      saleCustomerCode: ''  # nchar
+      saleCustomerName: ''  # nvarchar
+      SaleCustomerMergedPersonID: ''  # bigint
+      ContactLastName: ''  # nvarchar
+      SaleCustomerTypeID: ''  # bigint
+      SaleCustomerTypeName: ''  # nvarchar
+      SaleCustomerActivityID: ''  # bigint
+      SaleCustomerActivityName: ''  # nvarchar
+      SaleCustomerPlaceOwnerShipID: ''  # bigint
+      SaleCustomerPlaceOwnerShipName: ''  # nvarchar
+      NationalCode: ''  # nvarchar
+      EconomicCode: ''  # nvarchar
+      saleCustomerGradeID: ''  # smallint
+      SaleCustomerGradeName: ''  # nvarchar
+      saleCustomerKindID: ''  # smallint
+      SaleCustomerKindName: ''  # nvarchar
+      totCostCenterID: ''  # bigint
+      totCostCenterID_2: ''  # bigint
+      SaleCustomerCiricleID: ''  # bigint
+      SalecustomerCiricleName: ''  # nvarchar
+      GLN: ''  # nchar
+      hixCode: ''  # varchar
+      FounderPersonID: ''  # bigint
+      FounderPersonName: ''  # nvarchar
+      totDataBaseRecordStatusID: ''  # bigint
+      totDataBaseRecordStatusName: ''  # nvarchar
+      MergedPersonStatusName: ''  # nvarchar
+      MergedPersonStatusReasonID: ''  # smallint
+      MergedPersonStatusReasonName: ''  # nvarchar
+      LegalFlag: ''  # int
+      CustomerGroupName: ''  # nvarchar
+      SaleDepartmentName: ''  # nvarchar
+      CityName: ''  # nvarchar
+      ZoneName: ''  # nvarchar
+      ProvinceName: ''  # nvarchar
+      CostCenterID3: ''  # tinyint
+      SaleDepartmentCode: ''  # int
+      Date_Collaboration: ''  # int
+      Center_name: ''  # nvarchar
+      Completed_saleCustomerGradeName: ''  # nvarchar
+      parent_totMergedPersonID: ''  # int
+      parent_totMergedPersonName: ''  # nvarchar
+      way_code: ''  # nchar
+      Address: ''  # nvarchar
+      Province_EN: ''  # nvarchar
+      Province_Location: ''  # nvarchar
+      CustomerTypeCategory: ''  # varchar
+      VisitorHrsID: ''  # bigint
+      Visitor_Name: ''  # nvarchar
+      Customer_Category: ''  # nvarchar
+      ManagerFullName: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_DimCustomerVisitor:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      VisitorHrsID: ''  # bigint
+      VisitorCode: ''  # nvarchar
+      CustomermergedID: ''  # bigint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_DimCustomer_legalApp:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      saleCustomerID: ''  # bigint
+      saleCustomerCode: ''  # nchar
+      saleCustomerName: ''  # nvarchar
+      SaleCustomerMergedPersonID: ''  # bigint
+      ContactLastName: ''  # nvarchar
+      SaleCustomerTypeID: ''  # bigint
+      SaleCustomerTypeName: ''  # nvarchar
+      SaleCustomerActivityID: ''  # bigint
+      SaleCustomerActivityName: ''  # nvarchar
+      SaleCustomerPlaceOwnerShipID: ''  # bigint
+      SaleCustomerPlaceOwnerShipName: ''  # nvarchar
+      NationalCode: ''  # nvarchar
+      EconomicCode: ''  # nvarchar
+      SaleCustomerInternalRank: ''  # smallint
+      saleCustomerGradeID: ''  # smallint
+      SaleCustomerGradeName: ''  # nvarchar
+      saleCustomerKindID: ''  # smallint
+      SaleCustomerKindName: ''  # nvarchar
+      totCostCenterID: ''  # bigint
+      totCostCenterID_2: ''  # bigint
+      SaleCustomerCiricleID: ''  # bigint
+      SalecustomerCiricleName: ''  # nvarchar
+      GLN: ''  # nchar
+      hixCode: ''  # varchar
+      FounderPersonID: ''  # bigint
+      FounderPersonName: ''  # nvarchar
+      Time_Recommended_Distributer_From: ''  # time
+      Time_Recommended_Distributer_To: ''  # time
+      Time_Recommended_Visitor_From: ''  # time
+      Time_Recommended_Visitor_To: ''  # time
+      totDataBaseRecordStatusID: ''  # bigint
+      totDataBaseRecordStatusName: ''  # nvarchar
+      MergedPersonStatusName: ''  # nvarchar
+      MergedPersonStatusReasonID: ''  # smallint
+      MergedPersonStatusReasonName: ''  # nvarchar
+      LegalFlag: ''  # int
+      CustomerGroupName: ''  # nvarchar
+      SaleDepartmentName: ''  # nvarchar
+      CityName: ''  # nvarchar
+      ZoneName: ''  # nvarchar
+      ProvinceName: ''  # nvarchar
+      CostCenterID3: ''  # tinyint
+      SaleDepartmentCode: ''  # int
+      Center_name: ''  # nvarchar
+      Completed_saleCustomerGradeName: ''  # nvarchar
+      parent_totMergedPersonID: ''  # int
+      parent_totMergedPersonName: ''  # nvarchar
+      way_code: ''  # nchar
+      Address: ''  # nvarchar
+      Province_EN: ''  # nvarchar
+      Country_EN: ''  # nvarchar
+      Province_Location: ''  # nvarchar
+      CustomerTypeCategory: ''  # varchar
+      VisitorHrsID: ''  # bigint
+      Visitor_Name: ''  # nvarchar
+      Customer_Category: ''  # nvarchar
+      Date_Collaboration: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_DimDate:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      CalendarDateNumber: ''  # int
+      DimDateId: ''  # int
+      ShamsiDateNumber: ''  # int
+      ShamsiDateString: ''  # nvarchar
+      ShamsiYear: ''  # smallint
+      ShamsiMonthNumber: ''  # smallint
+      ShamsiMonthName: ''  # nvarchar
+      ShamsiDayOfYear: ''  # smallint
+      ShamsiDayOfMonth: ''  # tinyint
+      ShamsiWeekdayName: ''  # nvarchar
+      ShamsiSemesterNumber: ''  # tinyint
+      ShamsiSemesterName: ''  # nvarchar
+      ShamsiQuarterNumber: ''  # tinyint
+      ShamsiQuarterName: ''  # nvarchar
+      CalendarDate: ''  # datetime
+      CalendarDateString: ''  # datetime
+      CalendarYear: ''  # smallint
+      CalendarMonthNumber: ''  # smallint
+      CalendarMonthName: ''  # nvarchar
+      CalendarDayOfYear: ''  # smallint
+      CalendarDayOfMonth: ''  # tinyint
+      CalendarWeekdayName: ''  # nvarchar
+      CalendarSemesterNumber: ''  # tinyint
+      CalendarQuarterNumber: ''  # tinyint
+      ShamsiYearMonth: ''  # int
+      ShamsiMonthRowNumber: ''  # smallint
+      QuarterRowNumber: ''  # smallint
+      MiladiMonthRowNumber: ''  # smallint
+      MiladiYearMonth: ''  # int
+      holiDay_Flag: ''  # int
+      WeekDayNo: ''  # int
+      WeekOfYearNo: ''  # bigint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_DimHrs:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      HrsEmployeeID: ''  # bigint
+      full_name: ''  # nvarchar
+      HrsEmployeeBirthDate: ''  # int
+      HrsEmployeeCode: ''  # nchar
+      HrsEmployeeNationalCode: ''  # nchar
+      hrsPostName: ''  # nvarchar
+      Date_Leave: ''  # int
+      hrsEmployeePostCenterID: ''  # bigint
+      scuUserName: ''  # varchar
+      SuperiorCode: ''  # bigint
+      Date_Collaboration: ''  # int
+      totReasonID_Leave: ''  # smallint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_DimHrs2:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      HrsEmployeeID: ''  # bigint
+      full_name: ''  # nvarchar
+      HrsEmployeeBirthDate: ''  # int
+      HrsEmployeeCode: ''  # nchar
+      HrsEmployeeNationalCode: ''  # nchar
+      hrsPostName: ''  # nvarchar
+      Date_Leave: ''  # int
+      hrsEmployeePostCenterID: ''  # bigint
+      scuUserName: ''  # varchar
+      SuperiorCode: ''  # int
+      totCostCenterName: ''  # nvarchar
+      ZoneManagerName: ''  # nvarchar
+      SupervisorName: ''  # nvarchar
+      Date_Collaboration: ''  # int
+      ReasonName: ''  # nvarchar
+      totCompanyUnitName: ''  # nvarchar
+      PostCenter: ''  # nvarchar
+      CenterName: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_DimHrs2_old:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      HrsEmployeeID: ''  # bigint
+      full_name: ''  # nvarchar
+      HrsEmployeeBirthDate: ''  # int
+      HrsEmployeeCode: ''  # nchar
+      HrsEmployeeNationalCode: ''  # nchar
+      hrsPostName: ''  # nvarchar
+      Date_Leave: ''  # int
+      hrsEmployeePostCenterID: ''  # bigint
+      scuUserName: ''  # varchar
+      SuperiorCode: ''  # int
+      totCostCenterName: ''  # nvarchar
+      ZoneManagerName: ''  # nvarchar
+      SupervisorName: ''  # nvarchar
+      Date_Collaboration: ''  # int
+      ReasonName: ''  # nvarchar
+      totCompanyUnitName: ''  # nvarchar
+      PostCenter: ''  # nvarchar
+      CenterName: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_DimProduct:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      ProductID: ''  # bigint
+      ProductName: ''  # nvarchar
+      LatinName: ''  # nvarchar
+      IRCCode: ''  # nvarchar
+      Code: ''  # nchar
+      Name_Level1: ''  # nvarchar
+      Name_Level2: ''  # nvarchar
+      Name_Level3: ''  # nvarchar
+      TagName: ''  # nvarchar
+      SplySupplierID: ''  # bigint
+      ProductKindName: ''  # nvarchar
+      ProductManufacturerName: ''  # nvarchar
+      splyBrandName: ''  # nvarchar
+      ProductTypeName: ''  # nvarchar
+      invProductID: ''  # bigint
+      invProductDetailID: ''  # bigint
+      SerialNo: ''  # nvarchar
+      MiladiExpireDate: ''  # nvarchar
+      shamsiExpireDate: ''  # nvarchar
+      invProductDetailTypes: ''  # nvarchar
+      GenericCode: ''  # nvarchar
+      LastPrice: ''  # bigint
+      LastCostPrice: ''  # bigint
+      LastUserPrice: ''  # bigint
+      TaxPercent: ''  # int
+      LastChangeDate: ''  # int
+      RespiteDays: ''  # int
+      RespiteDays_Sply: ''  # int
+      raghibflag: ''  # int
+      Volume: ''  # numeric
+      Weight: ''  # numeric
+      MoadianID: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_DimVisitorCustomer:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      CustomerCode: ''  # bigint
+      Modirforooshcode: ''  # int
+      ModirForooshMantaghe: ''  # bigint
+      ModirForooshMantagheName: ''  # nvarchar
+      ModirNahieh: ''  # bigint
+      ModirNahiehName: ''  # nvarchar
+      SarparastForoosh: ''  # bigint
+      SarparastForooshName: ''  # nvarchar
+      KarshenasForoosh: ''  # varchar
+      karshenasForooshName: ''  # varchar
+      Visitor: ''  # nvarchar
+      VisitorName: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_FactAcc:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      ZhigoID: ''  # bigint
+      execdate: ''  # int
+      totCostCenterID: ''  # bigint
+      scuCmpyDurID: ''  # int
+      accDocumentTypeID: ''  # int
+      Credit: ''  # numeric
+      Debit: ''  # numeric
+      Remain: ''  # numeric
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_FactBuy:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      SaleDocument_Key: ''  # bigint
+      SaleDocumentID: ''  # bigint
+      SaleDocumentScuCmpyDurID: ''  # int
+      OprTypeCatch_Key: ''  # int
+      totCostCenterID: ''  # bigint
+      Serial: ''  # int
+      SubSerial: ''  # int
+      totMergedPersonID: ''  # bigint
+      DocumentNo: ''  # int
+      ExecDate: ''  # int
+      totDataBaseRecordStatusID: ''  # bigint
+      scuUserID_InsertFirst: ''  # int
+      Date_InsertFirst: ''  # datetime
+      scuUserID_UpdateLast: ''  # int
+      Date_UpdateLast: ''  # datetime
+      DocumentFinalAmount: ''  # numeric
+      SaleDocumentDetailID: ''  # bigint
+      invProductID: ''  # bigint
+      QtySale: ''  # numeric
+      AmountCost: ''  # numeric
+      AmountPrice: ''  # numeric
+      AmountUserPrice: ''  # numeric
+      AmountCostFee: ''  # bigint
+      AmountPriceFee: ''  # bigint
+      AmountUserPriceFee: ''  # bigint
+      TaxAndToll: ''  # numeric
+      AmountDiscount: ''  # numeric
+      AmountAdditional: ''  # numeric
+      Transport: ''  # numeric
+      DetailFinalAmount: ''  # numeric
+      FinalDueDate: ''  # int
+      DueRespiteDays: ''  # smallint
+      DetailRespiteDays: ''  # smallint
+      w: ''  # numeric
+      invProductdetailID: ''  # bigint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_FactBuy_Invoice:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      SaleDocumentID: ''  # bigint
+      SubSerial: ''  # int
+      totMergedPersonID: ''  # bigint
+      OprTypeCatch_Key: ''  # int
+      ExecDate: ''  # int
+      FinalDueDate: ''  # int
+      DueRespiteDays: ''  # smallint
+      DocumentFinalAmount: ''  # numeric
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_FactCredit:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      Code: ''  # nchar
+      totmergedPersonID: ''  # bigint
+      order_: ''  # numeric
+      totCostCenterName: ''  # nvarchar
+      RemainAmount: ''  # numeric
+      InProcessChequesAmount: ''  # numeric
+      ClearedChequesAmount: ''  # numeric
+      BouncedChequesAmount: ''  # numeric
+      BouncedChequesCount: ''  # int
+      TotalInvoicesAmount: ''  # numeric
+      FirestInvoice: ''  # int
+      NearestChequeDueDate: ''  # int
+      NearestChequeAmount: ''  # numeric
+      Constraint_Credit_Amount: ''  # numeric
+      Calc_Credit_Amount: ''  # numeric
+      Calc_Debit_Amount: ''  # numeric
+      dday: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_FactInv:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      invDocumentID: ''  # bigint
+      invDocumentDetailID: ''  # bigint
+      totMergedPersonID_Inventory: ''  # bigint
+      Serial: ''  # int
+      ConfimationNo: ''  # int
+      totCostCenterID: ''  # bigint
+      OprType_Key: ''  # int
+      totMergedPersonTypeID: ''  # bigint
+      totMergedPersonID: ''  # bigint
+      ExecutionDate: ''  # int
+      totParentTypeID: ''  # bigint
+      ParentID: ''  # bigint
+      AmountDiscountDocument: ''  # numeric
+      AmountAdditionalDocument: ''  # numeric
+      totReasonID: ''  # smallint
+      invTransportDocumentID: ''  # bigint
+      invProductID: ''  # bigint
+      invProductDetailID: ''  # bigint
+      Qty: ''  # numeric
+      AmountCost: ''  # numeric
+      AmountPrice: ''  # numeric
+      AmountUserPrice: ''  # numeric
+      AmountAdditional: ''  # numeric
+      AmountDiscount: ''  # numeric
+      saleDocumentDetailID: ''  # bigint
+      saleDocumentDetailID_Return: ''  # bigint
+      ParentinvDocumentDetailID: ''  # bigint
+      IsTransfer: ''  # int
+      IsOnWay: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_FactOrder:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      SaleDocumentID: ''  # bigint
+      SaleDocumentScuCmpyDurID: ''  # int
+      OprTypeCatch_Key: ''  # int
+      totCostCenterID: ''  # bigint
+      Serial: ''  # int
+      SubSerial: ''  # int
+      totMergedPersonID: ''  # bigint
+      totMergedPersonID_Inventory: ''  # bigint
+      DocumentNo: ''  # int
+      ExecDate: ''  # int
+      totDataBaseRecordStatusID: ''  # bigint
+      HrsEmployeeID_Visitor: ''  # int
+      scuUserID_InsertFirst: ''  # int
+      Date_InsertFirst: ''  # datetime
+      scuUserID_UpdateLast: ''  # int
+      Date_UpdateLast: ''  # datetime
+      DocumentFinalAmount: ''  # decimal
+      SaleDocumentDetailID: ''  # bigint
+      invProductID: ''  # bigint
+      invProductDetailID: ''  # bigint
+      crmContactAddressID: ''  # bigint
+      QtySale: ''  # decimal
+      AmountCost: ''  # decimal
+      AmountPrice: ''  # decimal
+      AmountUserPrice: ''  # decimal
+      TaxAndToll: ''  # numeric
+      AmountDiscount: ''  # numeric
+      AmountAdditional: ''  # numeric
+      Transport: ''  # numeric
+      DetailFinalAmount: ''  # numeric
+      FinalDueDate: ''  # int
+      DueRespiteDays: ''  # smallint
+      DetailRespiteDays: ''  # smallint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_FactPrize:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      saleDocumentPolicyItemID: ''  # bigint
+      saleDocumentDetailID: ''  # bigint
+      invProductID_prize: ''  # bigint
+      invProductDetailID_Prize: ''  # bigint
+      ExecDate: ''  # int
+      Type: ''  # int
+      QtyPrize: ''  # numeric
+      AmountPrice: ''  # numeric
+      IsSystem: ''  # int
+      saleDocumentDetailID_Invoice: ''  # bigint
+      QtyPrizeReturn: ''  # numeric
+      AmountPrizeReturn: ''  # numeric
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_FactSale:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      SaleDocumentID: ''  # bigint
+      SaleDocumentScuCmpyDurID: ''  # int
+      OprTypeCatch_Key: ''  # int
+      totCostCenterID: ''  # bigint
+      Serial: ''  # int
+      SubSerial: ''  # int
+      totMergedPersonID: ''  # bigint
+      totMergedPersonID_Inventory: ''  # bigint
+      DocumentNo: ''  # int
+      ExecDate: ''  # int
+      hrsEmployeeID_Visitor: ''  # bigint
+      saleChannelID: ''  # int
+      crmContactAddressID: ''  # bigint
+      saleDocumentID_Order: ''  # bigint
+      totDataBaseRecordStatusID: ''  # bigint
+      scuUserID_InsertFirst: ''  # int
+      scuUserID_UpdateLast: ''  # int
+      DocumentFinalAmount: ''  # numeric
+      SaleDocumentDetailID: ''  # bigint
+      saleDocumentDetailID_Order: ''  # bigint
+      saleDocumentDetailID_Invoice: ''  # bigint
+      invProductID: ''  # bigint
+      invProductDetailID: ''  # bigint
+      QtySale: ''  # numeric
+      AmountCost: ''  # numeric
+      AmountPrice: ''  # numeric
+      AmountUserPrice: ''  # numeric
+      AmountCostFee: ''  # bigint
+      AmountPriceFee: ''  # bigint
+      AmountUserPriceFee: ''  # bigint
+      TaxAndToll: ''  # numeric
+      AmountDiscount: ''  # numeric
+      AmountAdditional: ''  # numeric
+      Transport: ''  # numeric
+      FinalAmount: ''  # numeric
+      FinalDueDate: ''  # int
+      DueRespiteDays: ''  # int
+      DetailRespiteDays: ''  # int
+      DescriptionRespiteDays: ''  # int
+      DocumentFinalDueDate: ''  # int
+      DocumentFinalRespiteDays: ''  # bigint
+      saleDocumentDetailIDF: ''  # bigint
+      ExecDateF: ''  # int
+      invProductIDReturn: ''  # bigint
+      invProductDetailIDReturn: ''  # bigint
+      FinalAmountReturn: ''  # numeric
+      AmountCostReturn: ''  # numeric
+      AmountPriceReturn: ''  # numeric
+      AmountUserPriceReturn: ''  # numeric
+      AmountDiscountReturn: ''  # numeric
+      AmountAdditionalReturn: ''  # numeric
+      TaxAndTollReturn: ''  # numeric
+      QtySaleReturn: ''  # numeric
+      DiscountSherkati: ''  # numeric
+      RealRespiteDay: ''  # int
+      IsReserved: ''  # bit
+      w: ''  # numeric
+      SupplierWeight: ''  # numeric
+      CustomizeRespiteDays: ''  # int
+      IsTransport: ''  # int
+      TotalRespiteCount: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_FactSettlement:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      FlowType: ''  # varchar
+      SaleDocumentDetailID: ''  # bigint
+      SaleDocumentID: ''  # bigint
+      ExecDate: ''  # int
+      CustomerID: ''  # bigint
+      SupplierID: ''  # bigint
+      totCostCenterID: ''  # bigint
+      invProductDetailID: ''  # bigint
+      OprTypeCatch_Key: ''  # int
+      hrsEmployeeID_Visitor: ''  # bigint
+      saleChannelID: ''  # int
+      totMergedPersonID_Inventory: ''  # bigint
+      SettledAmount: ''  # float
+      RemainingAmount: ''  # float
+      WeightedDaysAmount: ''  # float
+      WeightAmount: ''  # float
+      CalculationDate: ''  # date
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_FactSettlement_Invoice:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      FlowType: ''  # varchar
+      SaleDocumentID: ''  # bigint
+      ExecDate: ''  # int
+      SupplierID: ''  # bigint
+      totCostCenterID: ''  # bigint
+      OprTypeCatch_Key: ''  # int
+      CalculationDate: ''  # date
+      WeightedDaysAmount: ''  # float
+      WeightAmount: ''  # float
+      SourceRowCount: ''  # bigint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_FactSettlement_Summary:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      FlowType: ''  # varchar
+      ExecDate: ''  # int
+      CustomerID: ''  # bigint
+      SupplierID: ''  # bigint
+      totCostCenterID: ''  # bigint
+      invProductDetailID: ''  # bigint
+      OprTypeCatch_Key: ''  # int
+      hrsEmployeeID_Visitor: ''  # bigint
+      saleChannelID: ''  # int
+      totMergedPersonID_Inventory: ''  # bigint
+      CalculationDate: ''  # date
+      WeightedDaysAmount: ''  # float
+      WeightAmount: ''  # float
+      SettledAmount: ''  # float
+      RemainingAmount: ''  # float
+      SourceRowCount: ''  # bigint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_FactTransport:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      invDocumentTransport_Key: ''  # bigint
+      invDocumentTransportID: ''  # bigint
+      totCostCenterID: ''  # bigint
+      Code: ''  # nvarchar
+      ExecDate: ''  # int
+      Date_InsertFirst_time: ''  # varchar
+      Date_InsertFirst_date: ''  # nvarchar
+      ExitPermission_time: ''  # varchar
+      ExitPermission_Date: ''  # nvarchar
+      hrsEmployeeID_Driver: ''  # bigint
+      hrsEmployeeID_Visitor: ''  # bigint
+      hrsEmployeeID_Worker1: ''  # bigint
+      totVehicleID: ''  # bigint
+      totDatabaseRecordStatusID: ''  # bigint
+      invDocumentTransportDetailID: ''  # bigint
+      invDocumentID: ''  # bigint
+      invTransportDocumentStatusID: ''  # smallint
+      chqCollectStatusID: ''  # smallint
+      totReasonID: ''  # smallint
+      Date_InsertFirst_detail: ''  # nvarchar
+      time_InsertFirst_detail: ''  # varchar
+      scuUserID_InsertFirst: ''  # int
+      Date_UpdateLast: ''  # nvarchar
+      time_UpdateLast: ''  # varchar
+      scuUserID_UpdateLast: ''  # int
+      saleDocumentID: ''  # bigint
+      saleChannelID: ''  # int
+      totMergedPersonID: ''  # bigint
+      InvoiceSubSerial: ''  # int
+      InvoiceDate_InsertFirst: ''  # datetime
+      InvoiceExecDate: ''  # int
+      Physical_receipt: ''  # bigint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_Factchq:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      chqDocumentID: ''  # bigint
+      SaleDocumentID: ''  # bigint
+      Amount: ''  # numeric
+      DocumentFinalAmount: ''  # numeric
+      sumtakhsis: ''  # numeric
+      DocumentFinalAmountReturn: ''  # numeric
+      totMergedPersonID: ''  # bigint
+      AccountNumber: ''  # nvarchar
+      chq_amount: ''  # numeric
+      chqDocumentTypeID: ''  # bigint
+      chqOperationID_Last: ''  # bigint
+      Code: ''  # nvarchar
+      SarResidDate: ''  # int
+      TahvilDate: ''  # int
+      vosol_date: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_Factchq_T:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      chqDocumentID: ''  # bigint
+      SaleDocumentID: ''  # bigint
+      Amount: ''  # numeric
+      DocumentFinalAmount: ''  # numeric
+      totMergedPersonID: ''  # bigint
+      AccountNumber: ''  # nvarchar
+      chq_amount: ''  # numeric
+      chqDocumentTypeID: ''  # bigint
+      chqOperationID_Last: ''  # bigint
+      Code: ''  # nvarchar
+      SarResidDate: ''  # int
+      TahvilDate: ''  # int
+      lastOperationDate: ''  # int
+      lastOperatioMiladinDate: ''  # datetime
+      InvoiceMIladiDate: ''  # datetime
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_GetSalesSummary:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      BranchName: ''  # nvarchar
+      ProductName: ''  # nvarchar
+      SupplierName: ''  # nvarchar
+      InvoiceDate: ''  # int
+      TotalSalesQuantity: ''  # numeric
+      TotalSalesAmount: ''  # numeric
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_Paid:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      chqDocumentID: ''  # float
+      TahvilDate: ''  # float
+      Miladi_TahvilDate: ''  # datetime
+      SarResidDate: ''  # float
+      Miladi_SarResidDate: ''  # datetime
+      cheque_amount: ''  # float
+      fc_Amount: ''  # float
+      chqDocumentTypeID: ''  # float
+      chqOperationID_Last: ''  # float
+      last_execdate: ''  # float
+      Miladi_last_execdate: ''  # datetime
+      pay_type: ''  # varchar
+      SaleDocumentID: ''  # float
+      splySuppliesID: ''  # bigint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_Paid2:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      chqDocumentID: ''  # bigint
+      TahvilDate: ''  # int
+      Miladi_TahvilDate: ''  # datetime
+      SarResidDate: ''  # int
+      Miladi_SarResidDate: ''  # datetime
+      cheque_amount: ''  # numeric
+      fc_Amount: ''  # numeric
+      chqDocumentTypeID: ''  # bigint
+      chqOperationID_Last: ''  # bigint
+      last_execdate: ''  # int
+      Miladi_last_execdate: ''  # datetime
+      pay_type: ''  # int
+      SaleDocumentID: ''  # bigint
+      splySuppliesID: ''  # bigint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_Persons:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      TotMergedPersonID: ''  # bigint
+      TotMergedPersonName: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_ProductID:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      InvProductID: ''  # bigint
+      Code: ''  # nchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_SaleDocumentDues:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      saledocumentid: ''  # bigint
+      DueDate: ''  # int
+      rowNum: ''  # bigint
+      CalendarDate: ''  # datetime
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_SaleDocumentVosol:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      SaleDocumentID: ''  # bigint
+      chqDocumentID: ''  # bigint
+      DocumentFinalAmount: ''  # numeric
+      DocumentFinalReturn: ''  # numeric
+      chqAmount: ''  # bigint
+      FinalDueDate: ''  # int
+      VosolDate: ''  # int
+      VosolDays: ''  # int
+      ExecDate: ''  # int
+      TahvilDate: ''  # int
+      TahvilDays: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_SaleProductPolicy:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      invProductCode: ''  # bigint
+      invProductID: ''  # bigint
+      ExecutionDate: ''  # int
+      ExpirationDate: ''  # int
+      IsRespite: ''  # bit
+      Reference: ''  # nvarchar
+      ConditionType: ''  # tinyint
+      saleDocumentTypeID: ''  # smallint
+      salepolicyItemName: ''  # nvarchar
+      salePolicyItemDetailName: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_ScuUser:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      totCostCenterID: ''  # bigint
+      ScuUserTotMergedPersonID: ''  # bigint
+      scuUserName: ''  # varchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VW_SupplierPayment:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      chqDocumentID: ''  # bigint
+      totMergedPersonID: ''  # bigint
+      splySuppliesID: ''  # bigint
+      chqDocumentTypeID: ''  # bigint
+      Amount: ''  # numeric
+      TahvilDate: ''  # int
+      SarResidDate: ''  # int
+      VosolDate: ''  # int
+      BTakhsisAmount: ''  # numeric
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Vam:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      ID: ''  # int
+      Name: ''  # nvarchar
+      Amount: ''  # bigint
+      Soud: ''  # int
+      BankID: ''  # int
+      BankName: ''  # nvarchar
+      StartDate: ''  # int
+      FinishDate: ''  # int
+      CountGhest: ''  # int
+      isFinished: ''  # bit
+      isActive: ''  # bit
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VamDetail:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      ID: ''  # int
+      VamID: ''  # int
+      ExecutionDate: ''  # int
+      GhestAslVam: ''  # bigint
+      GhestSoudVam: ''  # bigint
+      isPaid: ''  # bit
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.VamShare:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      ID: ''  # int
+      VamID: ''  # int
+      ttName: ''  # nvarchar
+      Share: ''  # numeric
+      ttID: ''  # bigint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.Visitor_form:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      SaleCustomerMergedPersonID: ''  # bigint
+      Center_name: ''  # nvarchar
+      saleCustomerName: ''  # nvarchar
+      Address: ''  # nvarchar
+      way_code: ''  # nvarchar
+      Visitor_Name: ''  # nvarchar
+      VisitorHrsID: ''  # bigint
+      totDataBaseRecordStatusID: ''  # bigint
+      totDataBaseRecordStatusName: ''  # nvarchar
+      Due_Amount_Dsc: ''  # money
+      Oldest_Open_Invoice: ''  # int
+      Final_Remain: ''  # money
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.WMS_Collect_Time:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      consolidate_id: ''  # int
+      collect_created: ''  # datetime2
+      user_id: ''  # varchar
+      hrs_code: ''  # varchar
+      collected_item_count: ''  # int
+      first_pick_at: ''  # datetime2
+      last_pick_at: ''  # datetime2
+      elapsed_minutes: ''  # numeric
+      sale_document_detail_ids: ''  # varchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.WMS_Invoice_Delivery:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      SaleDocumentID: ''  # bigint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.chqVW_Documents_RemainAmount_DWH:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      chqDocumentID: ''  # bigint
+      totCostCenterID: ''  # bigint
+      chqDocumentTypeID: ''  # bigint
+      Type: ''  # smallint
+      Code: ''  # nvarchar
+      Amount: ''  # numeric
+      chqNotAllocatedAmount: ''  # numeric
+      chqRemainAmount: ''  # numeric
+      SarResidDate: ''  # int
+      totBankBranchID: ''  # bigint
+      AccountNumber: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.holiDay:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      holiday: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.paymentallocation:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      AgentPersonID: ''  # bigint
+      InvoicePatientID: ''  # bigint
+      InvoiceId: ''  # bigint
+      InvoiceDate: ''  # int
+      InvoiceDate_miladi: ''  # datetime
+      OriginalInvoiceAmount: ''  # numeric
+      PaymentType: ''  # varchar
+      PaymentId: ''  # bigint
+      PaymentPatientID: ''  # bigint
+      PaymentDate: ''  # int
+      PaymentDate_miladi: ''  # datetime
+      OriginalPaymentAmount: ''  # numeric
+      AllocatedAmount: ''  # numeric
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.raghib:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      InvCode: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.stg_CustomerVisitor:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      CustomermergedID: ''  # int
+      VisitorHrsID: ''  # int
+      VisitorCode: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.sysdiagrams:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      name: ''  # sysname
+      principal_id: ''  # int
+      diagram_id: ''  # int
+      version: ''  # int
+      definition: ''  # varbinary
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.test_miad:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      test: ''  # nvarchar
+      date_insert: ''  # date
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.tmpFounder:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      ID: ''  # bigint
+      totMergedPersonID: ''  # bigint
+      saleDocumentID: ''  # bigint
+      saleDocumentDetailID: ''  # bigint
+      Percent: ''  # numeric
+      Amount: ''  # numeric
+      scuUserID_InsertFirst: ''  # int
+      Date_InsertFirst: ''  # datetime
+      scuUserID_UpdateLast: ''  # int
+      Date_UpdateLast: ''  # datetime
+      rowguid: ''  # uniqueidentifier
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.vw_CheckSettledAndRemainAllocations:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      ParentID: ''  # bigint
+      chqDocumentID: ''  # bigint
+      Code: ''  # nchar
+      AllocatedAmount: ''  # numeric
+      TotalCheckAmount: ''  # numeric
+      CheckRemainAmount: ''  # numeric
+      WeightRatio: ''  # numeric
+      Allocated_RemainAmount: ''  # numeric
+      Allocated_SettledAmount: ''  # numeric
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.vw_DimProvince_Map:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      ProvinceID: ''  # bigint
+      ProvinceCode: ''  # nchar
+      Province_FA: ''  # nvarchar
+      Province_EN: ''  # nvarchar
+      Province_Location: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.vw_Dim_Date_WorkingDayIndex:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      CalendarDateNumber: ''  # int
+      DimDateId: ''  # int
+      ShamsiDateNumber: ''  # int
+      ShamsiDateString: ''  # nvarchar
+      ShamsiYear: ''  # smallint
+      ShamsiMonthNumber: ''  # smallint
+      ShamsiMonthName: ''  # nvarchar
+      ShamsiDayOfYear: ''  # smallint
+      ShamsiDayOfMonth: ''  # tinyint
+      ShamsiWeekdayName: ''  # nvarchar
+      ShamsiSemesterNumber: ''  # tinyint
+      ShamsiSemesterName: ''  # nvarchar
+      ShamsiQuarterNumber: ''  # tinyint
+      ShamsiQuarterName: ''  # nvarchar
+      CalendarDate: ''  # datetime
+      CalendarDateString: ''  # datetime
+      CalendarYear: ''  # smallint
+      CalendarMonthNumber: ''  # smallint
+      CalendarMonthName: ''  # nvarchar
+      CalendarDayOfYear: ''  # smallint
+      CalendarDayOfMonth: ''  # tinyint
+      CalendarWeekdayName: ''  # nvarchar
+      CalendarSemesterNumber: ''  # tinyint
+      CalendarQuarterNumber: ''  # tinyint
+      ShamsiYearMonth: ''  # int
+      ShamsiMonthRowNumber: ''  # smallint
+      QuarterRowNumber: ''  # smallint
+      MiladiMonthRowNumber: ''  # smallint
+      MiladiYearMonth: ''  # int
+      holiDay_Flag: ''  # int
+      WeekDayNo: ''  # int
+      WeekOfYearNo: ''  # bigint
+      IsWorkingDay: ''  # int
+      WorkingDayIndexInShamsiMonth: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.vw_FactAcc_TransportationFinance:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      totCostCenterID: ''  # bigint
+      ExecDate: ''  # int
+      scuCmpyDurID: ''  # int
+      Debit: ''  # numeric
+      Credit: ''  # numeric
+      Remain: ''  # numeric
+      accAccountID: ''  # bigint
+      accAccountTypeID: ''  # int
+      PreHeaderID: ''  # int
+      PreHeaderCode: ''  # int
+      HeaderID: ''  # int
+      HeaderCode: ''  # int
+      ZhigoID: ''  # bigint
+      ZhigoCode: ''  # int
+      ZhigoName: ''  # nvarchar
+      Details1_name: ''  # nvarchar
+      Details2_name: ''  # nvarchar
+      Details3_name: ''  # nvarchar
+      accDocumentTypeID: ''  # int
+      accDocumentDetailID: ''  # bigint
+      accDocumentID: ''  # bigint
+      totDataBaseRecordStatusID: ''  # bigint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.vw_InventorySnapshot_FirstLastDay:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      DateKey: ''  # int
+      totCostCenterID: ''  # int
+      invProductID: ''  # int
+      totMergedPersonID_Inventory: ''  # int
+      CurrentStock: ''  # decimal
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.vw_ProductLastTwoPrices:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      invProductID: ''  # bigint
+      invProductCode: ''  # nchar
+      LastExecDate: ''  # varchar
+      LastPrice1: ''  # numeric
+      LastPrice2: ''  # numeric
+      LastPrice3: ''  # numeric
+      PrevExecDate: ''  # varchar
+      PrevPrice1: ''  # numeric
+      PrevPrice2: ''  # numeric
+      PrevPrice3: ''  # numeric
+      PriceChangePercent: ''  # decimal
+      StockQty: ''  # numeric
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.vw_ProductsWithErrors:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      invProductID: ''  # bigint
+      ProductCode: ''  # nchar
+      ProductName: ''  # nvarchar
+      SupplierName: ''  # nvarchar
+      SupplierID: ''  # bigint
+      LastCostPrice: ''  # numeric
+      LastSalePrice: ''  # numeric
+      LastConsumerPrice: ''  # numeric
+      LastPriceDateKey: ''  # int
+      LastPriceDate: ''  # varchar
+      VATPercent: ''  # numeric
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.dbo.vw_WMS_Collect_Time:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      consolidate_id: ''  # int
+      collect_created_shamsi: ''  # nvarchar
+      hrs_code: ''  # varchar
+      collected_item_count: ''  # int
+      first_pick_at_shamsi: ''  # nvarchar
+      elapsed_minutes: ''  # numeric
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.ftr.VW_AllChequesStatusChange:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      BuyerTotCode: ''  # bigint
+      chqDocumentID: ''  # bigint
+      ChqDocumentDetailID: ''  # bigint
+      Sequence: ''  # int
+      chqOperationID: ''  # bigint
+      Amount: ''  # numeric
+      ExecutionDate: ''  # int
+      ChqDueDate: ''  # int
+      saleDocumentID_Return: ''  # bigint
+      chqOperationID_Last: ''  # bigint
+      chqOperation_Last_date: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.ftr.VW_ChequesCollected:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      totMergedPersonID: ''  # bigint
+      ChequesCollected: ''  # numeric
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.ftr.VW_CollectionStatus:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      UserTotCode: ''  # bigint
+      SaleDocumentID: ''  # bigint
+      ExecDate: ''  # int
+      RealRespiteDay: ''  # int
+      DocumentFinalRespiteDays: ''  # bigint
+      DocumentFinalDueDate: ''  # int
+      DueRespiteDays: ''  # int
+      FinalDueDate: ''  # int
+      DocumentFinalAmount: ''  # numeric
+      DocumentFinalAmountReturn: ''  # numeric
+      chqDocumentID: ''  # bigint
+      ReceivableAmount: ''  # numeric
+      chqDocumentTypeID: ''  # bigint
+      LastStatus: ''  # bigint
+      ChqDeliveryDate: ''  # int
+      ChqDueDate: ''  # int
+      lastOperationDate: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.ftr.VW_CustomerStaticFeatures:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      TotCode: ''  # bigint
+      CustomerCode: ''  # nchar
+      CustomerTypeID: ''  # bigint
+      CustomerType: ''  # nvarchar
+      EntityTypeID: ''  # smallint
+      EntityType: ''  # nvarchar
+      CustomerGradeID: ''  # smallint
+      CustomerGrade: ''  # nvarchar
+      CustomerWorkingHours: ''  # bigint
+      CustomerGroup: ''  # nvarchar
+      CustomerCategory: ''  # nvarchar
+      CustomerCity: ''  # nvarchar
+      CustomerZone: ''  # nvarchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.ftr.VW_LastYearCV:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      BuyerTotCode: ''  # bigint
+      ProductID: ''  # bigint
+      QtySale: ''  # numeric
+      QtyReturnedSale: ''  # numeric
+      CurrentPrice: ''  # numeric
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.ftr.VW_LastYearIP:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      BuyerTotCode: ''  # bigint
+      UserTotCode: ''  # bigint
+      SaleDocumentID: ''  # bigint
+      ProductID: ''  # bigint
+      QtySale: ''  # numeric
+      QtyReturnedSale: ''  # numeric
+      CurrentPrices: ''  # numeric
+      DetailRespiteDays: ''  # int
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.ftr.VW_LastYearSales:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      BuyerTotCode: ''  # bigint
+      TotalSalesAmount: ''  # numeric
+      TotalReturnedAmount: ''  # numeric
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.ftr.VW_MonthlySales:
+    purpose: فروش تجمیع‌شدهٔ ماهانه؛ آماده برای گزارش سری زمانی
+    grain: یک ردیف به ازای هر ماه (و ابعاد موجود در view)
+    notes: >-
+      اگر فقط فروش ماهانه می‌خواهی، مستقیم از این view بخوان؛ لازم نیست خودت
+      FactSale را تجمیع کنی. پیش از استفاده ستون‌هایش را با describe_table ببین.
+    columns:
+      BuyerTotCode: ''  # bigint
+      ExecDate: ''  # int
+      GrossSales: ''  # numeric
+      SupplierDiscount: ''  # numeric
+      Tax: ''  # numeric
+      CorporateDiscount: ''  # numeric
+      TotalAmount: ''  # numeric
+      FinalReturnedAmount: ''  # numeric
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.ftr.VW_Rolling180DaysInvoices:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      BuyerTotCode: ''  # bigint
+      SaleDocumentID: ''  # bigint
+      PaymentTerm: ''  # int
+      DeferredPaymentTerm: ''  # bigint
+      ExecDate: ''  # int
+      TotalAmount: ''  # numeric
+      ReturnedAmount: ''  # numeric
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.ftr.VW_SalesItemsData:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      BuyerTotCode: ''  # bigint
+      SaleDocumentID: ''  # bigint
+      ExecDate: ''  # int
+      ProductID: ''  # bigint
+      ProductCode: ''  # nchar
+      ProductType: ''  # bigint
+      ProductTypeName: ''  # nvarchar
+      TagName: ''  # nvarchar
+      SplySupplierID: ''  # bigint
+      AmountPriceFee: ''  # bigint
+      QtySale: ''  # numeric
+      QtyReturnedSale: ''  # numeric
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.predict.Costs:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      Id: ''  # int
+      Title: ''  # nvarchar
+      ShamsiYear: ''  # int
+      Amount: ''  # bigint
+      Ratio: ''  # decimal
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.predict.LRFMAnalysis:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      saleCustomerID: ''  # bigint
+      saleCustomerCode: ''  # nchar
+      saleCustomerName: ''  # nvarchar
+      TotalSpendAmount: ''  # numeric
+      TotalNoPurchase: ''  # int
+      DateofLastPurchase: ''  # int
+      DateofFirstPurchase: ''  # int
+      Recency_M: ''  # int
+      Length_M: ''  # int
+      Frequency_M: ''  # int
+      Monetary_M: ''  # numeric
+      Recency_S: ''  # int
+      Length_S: ''  # int
+      Frequency_S: ''  # int
+      Monetary_S: ''  # numeric
+      RankRecency_M: ''  # bigint
+      RankLength_M: ''  # bigint
+      RankFrequency_M: ''  # bigint
+      RankMonetary_M: ''  # bigint
+      RankRecency_S: ''  # bigint
+      RankLength_S: ''  # bigint
+      RankFrequency_S: ''  # bigint
+      RankMonetary_S: ''  # bigint
+      RankRecency_M_Norm: ''  # numeric
+      RankLength_M_Norm: ''  # numeric
+      RankFrequency_M_Norm: ''  # numeric
+      RankMonetary_M_Norm: ''  # numeric
+      RankRecency_S_Norm: ''  # numeric
+      RankLength_S_Norm: ''  # numeric
+      RankFrequency_S_Norm: ''  # numeric
+      RankMonetary_S_Norm: ''  # numeric
+      RankRecency_M_Norm_Perc: ''  # bigint
+      RankLength_M_Norm_Perc: ''  # bigint
+      RankFrequency_M_Norm_Perc: ''  # bigint
+      RankMonetary_M_Norm_Perc: ''  # bigint
+      RankRecency_S_Norm_Perc: ''  # bigint
+      RankLength_S_Norm_Perc: ''  # bigint
+      RankFrequency_S_Norm_Perc: ''  # bigint
+      RankMonetary_S_Norm_Perc: ''  # bigint
+      LRFM_FirstSegmentationMethod_M: ''  # varchar
+      LRFM_FirstSegmentationMethod_S: ''  # varchar
+      RFM_Score_M: ''  # numeric
+      RFM_Score_S: ''  # numeric
+      RFM_M_Score_Num: ''  # varchar
+      RFM_S_Score_Num: ''  # varchar
+      RFM_FirstSegmentationMethod_M: ''  # varchar
+      RFM_FirstSegmentationMethod_S: ''  # varchar
+      RFM_SecondMethod_M: ''  # varchar
+      RFM_SecondMethod_S: ''  # varchar
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.predict.UnsettledDocuments:
+    purpose: اسناد تسویه‌نشده به همراه پیش‌بینی روز وصول
+    grain: یک ردیف به ازای هر سند تسویه‌نشده
+    notes: خروجی مدل است، نه دادهٔ خام. برای واقعیت وصول از VW_FactSettlement استفاده کن و این را فقط برای مقایسه یا پیش‌بینی بخوان.
+    columns:
+      SaleDocumentID: ''  # bigint
+      CreditFlag: ''  # int
+      FinalDueDate: ''  # int
+      UnsettledAmount: ''  # bigint
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.predict.UnsettledPredictAccuracyCheck:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      DatePredict: ''  # nvarchar
+      VosolDatePredict: ''  # nvarchar
+      Amount: ''  # numeric
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.predict.UnsettledPredictAccuracyCheck_BackUp:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      DatePredict: ''  # nvarchar
+      VosolDatePredict: ''  # nvarchar
+      Amount: ''  # numeric
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.predict.VosolDayHistory:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      CreditFlag: ''  # int
+      VosolDays: ''  # int
+      cnt: ''  # numeric
+      cntTotal: ''  # numeric
+      cntRatio: ''  # numeric
+      CumSumRatio: ''  # numeric
+    # examples:
+    #   - SELECT ...
+
+  Datawarehouse.predict.chqPredictAccuracyCheck:
+    purpose: ''  # این جدول چه سؤالی را جواب می‌دهد؟
+    grain: ''    # هر ردیف نمایندهٔ چیست؟
+    # notes: ''
+    columns:
+      DatePredict: ''  # nvarchar
+      VosolDatePredict: ''  # nvarchar
+      Amount: ''  # numeric
+    # examples:
+    #   - SELECT ...
+
+terms:
+  "درآمد":
+    sql: SUM(dbo.FactSale.FinalAmount) روی اقلام فاکتور فروش، با حذف IsReserved = 1
+    note: >-
+      برای مبلغ درآمد در سطح فاکتور از DocumentFinalAmount با DISTINCT روی
+      SaleDocumentID استفاده کن؛ FinalAmount در سطح قلم است و جمع سادهٔ آن با
+      جمع DocumentFinalAmount یکی نیست.
+  "فروش":
+    sql: dbo.FactSale — هر قلم فاکتور فروش
+    note: با FactOrder (سفارش) اشتباه نگیر؛ سفارش هنوز فروش نیست.
+  "مقدار فروش":
+    sql: SUM(dbo.FactSale.QtySale) منهای SUM(QtySaleReturn)
+    note: مرجوعی در ستون‌های جداگانه است، نه به‌صورت مقدار منفی.
+  "بهای تمام‌شده":
+    sql: dbo.FactSale.AmountCost
+  "سود ناخالص":
+    sql: SUM(AmountPrice - AmountCost) در dbo.FactSale
+    note: قبل از تخفیف محاسبه می‌شود؛ اگر سود پس از تخفیف می‌خواهی، AmountDiscount را هم کم کن.
+  "موجودی":
+    sql: dbo.CurrentStock.CurrentStock به تفکیک totCostCenterID
+    note: عکس لحظه‌ای است. برای موجودی تاریخی از dbo.FactInventorySnapshot.
+  "چک":
+    sql: Datawarehouse.chq.VW_Chq
+    note: اسکیمای chq نسخهٔ جاری است؛ chqt نسخهٔ قدیمی/تست.
+  "مشتری":
+    sql: dbo.DimCustomer از طریق SaleCustomerMergedPersonID
+    note: دو جدول مشتری وجود دارد (DimCustomer و Dim_Customer)؛ تفاوتشان تأیید نشده.
+  "ویزیتور":
+    sql: dbo.FactSale.hrsEmployeeID_Visitor → dbo.Dim_hrsEmployee
+  "تاریخ شمسی":
+    sql: اعداد int مثل 14030101 در ExecDate و FinalDueDate؛ با Dim_Date.ShamsiDateNumber جوین کن
+    note: این اعداد تاریخ میلادی نیستند. برای ماهانه، Dim_Date.ShamsiYearMonth.
+  "ماه":
+    sql: dbo.Dim_Date.ShamsiYearMonth پس از جوین با ShamsiDateNumber
+  "شعبه":
+    sql: dbo.FactSale.totCostCenterID
+  "مرجوعی":
+    sql: ستون‌های QtySaleReturn و FinalAmountReturn در dbo.FactSale

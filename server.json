@@ -1,8 +1,8 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-07-09/server.schema.json",
   "name": "io.github.saideh-heshmati/mcp-server-milan-datawarehouse",
-  "description": "Read-only Snowflake MCP server with token-efficient TSV output",
-  "version": "0.1.0",
+  "description": "Read-only SQL Server MCP server with token-efficient TSV output and a team data catalog",
+  "version": "0.4.0",
   "repository": {
     "url": "https://github.com/Saideh-Heshmati/mcp-server-milan-datawarehouse",
     "source": "github"
@@ -11,18 +11,19 @@
     {
       "registryType": "pypi",
       "identifier": "mcp-server-milan-datawarehouse",
-      "version": "0.1.1",
+      "version": "0.4.0",
       "transport": {
         "type": "stdio"
       },
       "environmentVariables": [
-        { "name": "SNOWFLAKE_ACCOUNT", "isRequired": true },
-        { "name": "SNOWFLAKE_USER", "isRequired": true },
-        { "name": "SNOWFLAKE_PRIVATE_KEY_PATH", "isRequired": false, "isSecret": true },
-        { "name": "SNOWFLAKE_PASSWORD", "isRequired": false, "isSecret": true },
-        { "name": "SNOWFLAKE_ROLE", "isRequired": false },
-        { "name": "SNOWFLAKE_WAREHOUSE", "isRequired": false },
-        { "name": "ALLOWED_SCHEMAS", "isRequired": false }
+        { "name": "MSSQL_HOST", "isRequired": true },
+        { "name": "MSSQL_PORT", "isRequired": false },
+        { "name": "MSSQL_USER", "isRequired": true },
+        { "name": "MSSQL_PASSWORD", "isRequired": false, "isSecret": true },
+        { "name": "MSSQL_DATABASE", "isRequired": false },
+        { "name": "MSSQL_SCHEMA", "isRequired": false },
+        { "name": "MSSQL_ALLOWED_DATABASES", "isRequired": false },
+        { "name": "CATALOG_PATH", "isRequired": false }
       ]
     }
   ]

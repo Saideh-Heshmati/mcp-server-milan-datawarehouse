@@ -36,6 +36,20 @@ def _cell(value: Any, max_chars: int = MAX_CELL_CHARS) -> str:
         return value.isoformat(sep=" ")
     if isinstance(value, dt.date):
         return value.isoformat()
+    if isinstance(value, dt.timedelta):
+        # Some drivers return TIME as timedelta, which str() renders as "1 day, 2:03".
+        total = int(value.total_seconds())
+        sign = "-" if total < 0 else ""
+        total = abs(total)
+        return f"{sign}{total // 3600:02d}:{total % 3600 // 60:02d}:{total % 60:02d}"
+    if isinstance(value, (bytes, bytearray, memoryview)):
+        # BLOB / BINARY. Never dump raw bytes into the model's context.
+        raw = bytes(value)
+        try:
+            text = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            return f"<binary {len(raw)} bytes>"
+        return _cell(text, max_chars)
     text = str(value)
     for bad, good in (("\t", " "), ("\r", " "), ("\n", "\\n")):
         text = text.replace(bad, good)

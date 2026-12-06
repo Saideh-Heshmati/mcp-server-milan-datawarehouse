@@ -12,16 +12,17 @@ coverage number is visible on every pull request.
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from pathlib import Path
 
 from mcp_server_milan_datawarehouse import catalog as catalog_mod
-from mcp_server_milan_datawarehouse import snow
+from mcp_server_milan_datawarehouse import db
 
 HEADER = """\
 # کاتالوگ دادهٔ تیم
 #
-# هدف: مدل بدون گشتن در INFORMATION_SCHEMA بفهمد هر جدول چیست.
+# هدف: مدل بدون گشتن در sys.columns بفهمد هر جدول چیست.
 # هر چه اینجا دقیق‌تر باشد، توکن کمتری مصرف می‌شود و جواب‌ها درست‌ترند.
 #
 # purpose   : یک جمله. این جدول چه سؤالی را جواب می‌دهد؟
@@ -38,27 +39,45 @@ tables:
 
 
 def live_schema() -> dict[str, dict[str, str]]:
-    """Read columns for every allowed schema, as {TABLE: {COLUMN: TYPE}}."""
-    pairs = snow.allowed_schemas()
-    if not pairs:
-        raise SystemExit("ALLOWED_SCHEMAS is empty; set it before generating")
+    """Read columns for every allowed database, as {db.schema.table: {column: type}}."""
+    databases = db.allowed_databases()
+    if not databases:
+        raise SystemExit("MSSQL_ALLOWED_DATABASES is empty; set it before generating")
+
+    host = os.environ.get("MSSQL_HOST", "?")
+    port = os.environ.get("MSSQL_PORT", "1433")
+    print(f"connecting to {host}:{port} ...", file=sys.stderr, flush=True)
 
     found: dict[str, dict[str, str]] = {}
-    conn = snow.connection()
+    conn = db.connection()
+    print("connected", file=sys.stderr, flush=True)
+
     with conn.cursor() as cur:
-        for database, schema in pairs:
+        for database in databases:
+            print(f"reading {database} ...", file=sys.stderr, flush=True)
+            prefix = db.quote(database)
             cur.execute(
                 f"""
-                SELECT TABLE_NAME, COLUMN_NAME, DATA_TYPE
-                FROM {snow.qid(database)}.INFORMATION_SCHEMA.COLUMNS
-                WHERE TABLE_SCHEMA = %(schema)s
-                ORDER BY TABLE_NAME, ORDINAL_POSITION
-                """,
-                {"schema": schema.upper()},
+                SELECT s.name, o.name, c.name, t.name
+                FROM {prefix}.sys.columns AS c
+                JOIN {prefix}.sys.objects AS o ON c.object_id = o.object_id
+                JOIN {prefix}.sys.schemas AS s ON o.schema_id = s.schema_id
+                JOIN {prefix}.sys.types AS t ON c.user_type_id = t.user_type_id
+                WHERE o.type IN ('U', 'V')
+                ORDER BY s.name, o.name, c.column_id
+                """
             )
-            for table_name, column_name, data_type in cur.fetchall():
-                key = f"{database}.{schema}.{table_name}".upper()
-                found.setdefault(key, {})[column_name.upper()] = data_type
+            rows = cur.fetchall()
+            if not rows:
+                print(
+                    f"  no columns found in {database!r}. Check the database name, and "
+                    f"that this login is mapped into it (it needs db_datareader).",
+                    file=sys.stderr,
+                    flush=True,
+                )
+            for schema_name, table_name, column_name, type_name in rows:
+                key = f"{database}.{schema_name}.{table_name}"
+                found.setdefault(key, {})[column_name] = type_name
     return found
 
 
@@ -77,7 +96,7 @@ def render_skeleton(live: dict[str, dict[str, str]]) -> str:
         lines.append("\n")
     lines.append("terms:\n")
     lines.append("  # \"درآمد\":\n")
-    lines.append("  #   sql: FCT_ORDERS.amount_irr WHERE status = 'paid'\n")
+    lines.append("  #   sql: dbo.fact_orders.amount_irr WHERE status = 'paid'\n")
     lines.append("  #   note: بدون مالیات\n")
     return "".join(lines)
 

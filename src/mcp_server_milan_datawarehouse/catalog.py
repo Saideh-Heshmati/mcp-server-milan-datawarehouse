@@ -1,9 +1,9 @@
 """The team's data dictionary.
 
 Loaded once at startup from ``CATALOG_PATH``. This is the reason a new teammate's
-model does not have to crawl INFORMATION_SCHEMA: the catalog carries purpose,
+model does not have to crawl the system catalog: the catalog carries purpose,
 grain, units, allowed values, gotchas, and business-term-to-SQL mappings that
-Snowflake metadata cannot express.
+SQL Server metadata cannot express.
 
 Design rules, both about token cost:
 
@@ -61,6 +61,14 @@ class Table:
     def short(self) -> str:
         return self.name.rsplit(".", 1)[-1]
 
+    def column(self, name: str) -> Column | None:
+        """Look a column up case-insensitively, keeping the stored spelling."""
+        wanted = (name or "").strip().strip("`").lower()
+        for key, column in self.columns.items():
+            if key.lower() == wanted:
+                return column
+        return None
+
 
 @dataclass(frozen=True)
 class Term:
@@ -78,37 +86,69 @@ class Catalog:
         return bool(self.tables or self.terms)
 
     def table(self, name: str) -> Table | None:
-        key = name.upper().strip('"')
-        if key in self.tables:
-            return self.tables[key]
+        """Resolve a table by full name or unambiguous short name, ignoring case.
+
+        Matching is case-insensitive but the stored spelling is preserved for
+        display, so the catalog can be written by hand in either case.
+        """
+        key = (name or "").strip().strip("`\"").lower()
+        if not key:
+            return None
+        for table in self.tables.values():
+            if table.name.lower() == key:
+                return table
         short = key.rsplit(".", 1)[-1]
-        matches = [t for t in self.tables.values() if t.short == short]
+        matches = [t for t in self.tables.values() if t.short.lower() == short]
         return matches[0] if len(matches) == 1 else None
 
     def map_text(self, limit: int = MAP_LIMIT) -> str:
-        """A capped, stable one-line-per-table map for the instructions block."""
-        if not self.tables:
+        """A capped, stable one-line-per-table map for the instructions block.
+
+        Only documented tables appear. A 200-table catalog would otherwise fill the
+        map with rows reading "—", which costs tokens and tells the model nothing.
+
+        Tables whose short name is ambiguous (``chq.VW_Chq`` and ``chqt.VW_Chq``)
+        are qualified with their schema, so the map never lists the same name twice.
+        """
+        documented = [t for t in self.tables.values() if t.purpose]
+        if not documented:
             return ""
+
+        name_counts: dict[str, int] = {}
+        for table in self.tables.values():
+            name_counts[table.short] = name_counts.get(table.short, 0) + 1
+
         lines: list[str] = []
         used = 0
-        for table in list(self.tables.values())[:limit]:
-            line = f"{table.short}\t{table.purpose or '—'}"
+        for table in documented[:limit]:
+            label = table.short
+            if name_counts[label] > 1:
+                label = ".".join(table.name.split(".")[-2:])
+            line = f"{label}\t{table.purpose}"
             if used + len(line) > MAX_MAP_CHARS:
                 break
             lines.append(line)
             used += len(line) + 1
+
         hidden = len(self.tables) - len(lines)
         if hidden > 0:
             lines.append(f"+{hidden} جدول دیگر؛ با lookup بگرد")
         return "\n".join(lines)
 
-    def lookup(self, term: str, limit: int = LOOKUP_LIMIT) -> str:
-        """Match a business term, table purpose, or column name."""
+    def lookup(self, term: str, limit: int = LOOKUP_LIMIT, columns: bool = True) -> str:
+        """Match a business term, table purpose, or column name.
+
+        When exactly one table matches and ``columns`` is true, its columns are
+        appended. That collapses "lookup then describe_table" into a single model
+        turn, which matters far more than the extra tokens: a turn costs seconds,
+        a hundred tokens costs almost nothing.
+        """
         needle = (term or "").strip().lower()
         if not needle:
             return "error: term is required"
 
         out: list[str] = []
+        matched: dict[str, Table] = {}
 
         for name, t in self.terms.items():
             if needle in name.lower() or needle in t.sql.lower():
@@ -119,23 +159,64 @@ class Catalog:
                 if len(out) >= limit:
                     return "\n".join(out)
 
-        for table in self.tables.values():
-            haystack = f"{table.short} {table.purpose} {' '.join(table.columns)}".lower()
-            if needle in haystack:
-                out.append(f"{table.short}\t{table.purpose or '—'}")
-                if len(out) >= limit:
-                    return "\n".join(out)
+        # An exact name wins outright. Without this, lookup("VW_Chq") also returns
+        # VW_Chq_Return and VW_ChqItems, and the model has no way to prefer the one
+        # it actually named.
+        exact = [
+            t for t in self.tables.values()
+            if t.name.lower() == needle or t.short.lower() == needle
+        ]
+        if not exact:
+            exact = [t for t in self.tables.values() if t.name.lower().endswith("." + needle)]
 
-        for table in self.tables.values():
-            for column in table.columns.values():
-                if needle in column.name.lower() or needle in column.description.lower():
-                    out.append(f"{table.short}.{column.name}\t{column.render()}")
+        if exact:
+            for table in exact:
+                label = table.short if len(exact) == 1 else ".".join(table.name.split(".")[-2:])
+                out.append(f"{label}\t{table.purpose or '—'}")
+                matched[table.name] = table
+        else:
+            for table in self.tables.values():
+                # Undocumented tables would render as "—": noise, not information.
+                if not table.purpose:
+                    continue
+                haystack = f"{table.short} {table.purpose} {' '.join(table.columns)}".lower()
+                if needle in haystack:
+                    out.append(f"{table.short}\t{table.purpose}")
+                    matched[table.name] = table
                     if len(out) >= limit:
-                        return "\n".join(out)
+                        break
+
+        if not out:
+            for table in self.tables.values():
+                for column in table.columns.values():
+                    if needle in column.name.lower() or needle in column.description.lower():
+                        out.append(f"{table.short}.{column.name}\t{column.render()}")
+                        if len(out) >= limit:
+                            return "\n".join(out)
 
         if not out:
             return f"no match for {term!r}; try search_schema for raw metadata"
-        return "\n".join(out)
+
+        result = "\n".join(out)
+
+        if columns and len(matched) == 1:
+            table = next(iter(matched.values()))
+            if table.columns:
+                result += f"\n# {table.short} columns"
+                for column in table.columns.values():
+                    note = column.render() if column.description else ""
+                    result += f"\n{column.name}\t{note}"
+                if table.examples:
+                    result += "\n# example: " + table.examples[0]
+        elif columns and len(matched) > 1:
+            names = ", ".join(
+                ".".join(t.name.split(".")[-2:]) for t in list(matched.values())[:3]
+            )
+            result += (
+                f"\n# {len(matched)} tables matched ({names}); "
+                'call lookup("<schema.table>") to get one table\'s columns'
+            )
+        return result
 
 
 def _column(name: str, raw: Any) -> Column:
@@ -161,11 +242,11 @@ def parse(raw: dict[str, Any]) -> Catalog:
     for name, body in (raw.get("tables") or {}).items():
         body = body or {}
         columns = {
-            col_name.upper(): _column(col_name.upper(), col_body)
+            col_name: _column(col_name, col_body)
             for col_name, col_body in (body.get("columns") or {}).items()
         }
-        catalog.tables[name.upper()] = Table(
-            name=name.upper(),
+        catalog.tables[name] = Table(
+            name=name,
             purpose=str(body.get("purpose") or ""),
             grain=body.get("grain"),
             notes=body.get("notes"),
@@ -214,27 +295,44 @@ def load() -> Catalog:
 
 
 def coverage(catalog: Catalog, live: dict[str, set[str]]) -> str:
-    """Report which live tables and columns have no description yet.
+    """Report which live tables and columns still have no description.
+
+    A table counts as described only when it has a non-empty ``purpose``.
+    ``build_catalog.py --init`` writes a skeleton with every table already present,
+    so counting existence would report 100% on an untouched catalog.
 
     This is what keeps a catalog alive: run it in CI and the number is visible.
     """
-    missing_tables = [name for name in live if catalog.table(name) is None]
+    missing_tables: list[str] = []
     undocumented: list[str] = []
+    total_columns = 0
+
     for name, columns in live.items():
         doc = catalog.table(name)
-        if doc is None:
+        if doc is None or not doc.purpose:
+            missing_tables.append(name)
             continue
         for column in columns:
-            entry = doc.columns.get(column.upper())
+            total_columns += 1
+            entry = doc.column(column)
             if entry is None or not entry.description:
                 undocumented.append(f"{name}.{column}")
 
     total_tables = len(live) or 1
-    documented = total_tables - len(missing_tables)
-    lines = [f"tables: {documented}/{total_tables} described"]
+    described = total_tables - len(missing_tables)
+    pct = 100 * described / total_tables
+
+    lines = [f"tables: {described}/{total_tables} described ({pct:.0f}%)"]
     if missing_tables:
-        lines.append("missing tables: " + ", ".join(sorted(missing_tables)[:20]))
-    lines.append(f"columns without description: {len(undocumented)}")
+        lines.append("undescribed tables: " + ", ".join(sorted(missing_tables)[:15]))
+        if len(missing_tables) > 15:
+            lines.append(f"  ...and {len(missing_tables) - 15} more")
+    lines.append(
+        f"columns without description: {len(undocumented)} of {total_columns} "
+        f"in described tables"
+    )
     for item in sorted(undocumented)[:30]:
         lines.append(f"  - {item}")
+    if len(undocumented) > 30:
+        lines.append(f"  ...and {len(undocumented) - 30} more")
     return "\n".join(lines)

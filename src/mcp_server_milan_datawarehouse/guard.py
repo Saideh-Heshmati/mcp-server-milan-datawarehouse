@@ -1,17 +1,23 @@
-"""Read-only SQL guard.
+"""Read-only SQL guard for SQL Server.
 
-Snowflake has no per-session read-only switch, so the code-level defence is a
-strict statement validator. This is a safety net for mistakes, not a security
-boundary: real safety comes from the grants on the DB role. See SECURITY.md.
+SQL Server has no session-level read-only mode, so this module is the only
+code-level defence — the real boundary is the database role (``db_datareader``).
+See SECURITY.md.
+
+SQL Server specific hazards handled here:
+
+* ``SELECT ... INTO new_table`` creates a table. ``INTO`` is blocked outright.
+* ``WAITFOR DELAY`` parks a session; ``WAITFOR`` is blocked.
+* ``OPENROWSET`` / ``OPENQUERY`` / ``OPENDATASOURCE`` reach outside the database.
+* ``xp_cmdshell`` and friends run through ``EXEC``, which is blocked.
+* ``DBCC``, ``BACKUP``, ``RESTORE``, ``SHUTDOWN``, ``KILL`` are all blocked.
 """
 
 from __future__ import annotations
 
 import re
 
-ALLOWED_FIRST_KEYWORDS = frozenset(
-    {"SELECT", "WITH", "EXPLAIN", "SHOW", "DESCRIBE", "DESC"}
-)
+ALLOWED_FIRST_KEYWORDS = frozenset({"SELECT", "WITH"})
 
 FORBIDDEN_KEYWORDS = frozenset(
     {
@@ -23,23 +29,49 @@ FORBIDDEN_KEYWORDS = frozenset(
         "DROP",
         "ALTER",
         "TRUNCATE",
+        "RENAME",
         "GRANT",
         "REVOKE",
-        "COPY",
-        "PUT",
-        "GET",
-        "REMOVE",
-        "CALL",
+        "DENY",
+        "EXEC",
         "EXECUTE",
-        "UNDROP",
+        "BACKUP",
+        "RESTORE",
+        "DBCC",
+        "SHUTDOWN",
+        "KILL",
+        "WAITFOR",
+        "OPENROWSET",
+        "OPENQUERY",
+        "OPENDATASOURCE",
+        "OPENXML",
+        "BULK",
+        "INTO",
+        "SET",
         "USE",
+        "DECLARE",
         "BEGIN",
         "COMMIT",
         "ROLLBACK",
-        "UNLOAD",
-        "CREATE_TASK",
-        "EXECUTE_TASK",
+        "SAVE",
+        "PRINT",
+        "RAISERROR",
+        "THROW",
+        "WHILE",
+        "GOTO",
+        "RECONFIGURE",
+        "ADD",
+        "CHECKPOINT",
+        "BULKINSERT",
     }
+)
+
+# Patterns that are dangerous even though every word in them is allowed.
+FORBIDDEN_PATTERNS: tuple[tuple[str, str], ...] = (
+    (r"\bXP_\w+", "extended stored procedures are not allowed"),
+    (r"\bSP_\w+", "stored procedures are not allowed"),
+    (r"\bFOR\s+XML\b", "FOR XML is not allowed"),
+    (r"\bOPTION\s*\(\s*RECOMPILE", "OPTION clauses are not allowed"),
 )
 
 _FIRST_WORD = re.compile(r"[A-Za-z_][A-Za-z_0-9$]*")
@@ -50,15 +82,17 @@ class UnsafeQuery(ValueError):
 
 
 def _skip_quoted(sql: str, start: int, quote: str) -> int:
-    """Return the index just past a quoted run starting at ``start``.
+    """Return the index just past a quoted run.
 
-    Snowflake escapes a quote by doubling it, so ``'it''s'`` is one literal.
+    Both T-SQL quoting styles are handled: ``'...'`` / ``"..."`` escape by doubling,
+    and ``[...]`` escapes ``]`` by doubling it.
     """
     i = start + 1
     n = len(sql)
+    closing = "]" if quote == "[" else quote
     while i < n:
-        if sql[i] == quote:
-            if i + 1 < n and sql[i + 1] == quote:
+        if sql[i] == closing:
+            if i + 1 < n and sql[i + 1] == closing:
                 i += 2
                 continue
             return i + 1
@@ -67,11 +101,10 @@ def _skip_quoted(sql: str, start: int, quote: str) -> int:
 
 
 def _scan(sql: str) -> tuple[str, str]:
-    """Strip comments, and return (clean, masked).
+    """Strip comments and return (clean, masked).
 
-    ``clean`` keeps string literals so the query can still be executed.
-    ``masked`` replaces literals and quoted identifiers with empty placeholders
-    so keyword scanning cannot be fooled by data that looks like SQL.
+    ``clean`` keeps literals so the query still runs. ``masked`` blanks literals
+    and quoted identifiers so keyword scanning cannot be fooled by data.
     """
     clean: list[str] = []
     masked: list[str] = []
@@ -79,7 +112,7 @@ def _scan(sql: str) -> tuple[str, str]:
     n = len(sql)
     while i < n:
         ch = sql[i]
-        if ch in "'\"":
+        if ch in "'\"[":
             end = _skip_quoted(sql, i, ch)
             clean.append(sql[i:end])
             masked.append("''" if ch == "'" else '""')
@@ -107,16 +140,16 @@ def _scan(sql: str) -> tuple[str, str]:
 
 def _trim_statements(text: str) -> str:
     body = text.strip()
+    # A leading semicolon is idiomatic before ;WITH, and is not a second statement.
+    while body.startswith(";"):
+        body = body[1:].lstrip()
     while body.endswith(";"):
         body = body[:-1].rstrip()
     return body
 
 
 def validate_readonly_sql(sql: str) -> str:
-    """Return the cleaned SQL, or raise :class:`UnsafeQuery`.
-
-    The returned string has comments removed and trailing semicolons trimmed.
-    """
+    """Return cleaned SQL, or raise :class:`UnsafeQuery`."""
     if not sql or not sql.strip():
         raise UnsafeQuery("empty query")
 
@@ -142,5 +175,9 @@ def validate_readonly_sql(sql: str) -> str:
     for word in sorted(FORBIDDEN_KEYWORDS):
         if re.search(rf"\b{word}\b", upper):
             raise UnsafeQuery(f"{word} is not allowed in a read-only server")
+
+    for pattern, reason in FORBIDDEN_PATTERNS:
+        if re.search(pattern, upper):
+            raise UnsafeQuery(reason)
 
     return _trim_statements(clean)

@@ -67,3 +67,20 @@ def test_output_budget_cuts_rows() -> None:
 
 def test_no_columns() -> None:
     assert rows_to_tsv([], []) == "(no columns)"
+
+
+def test_time_column_as_timedelta() -> None:
+    import datetime as dt
+
+    out = rows_to_tsv(["t"], [(dt.timedelta(hours=1, minutes=2, seconds=3),)])
+    assert out.splitlines()[1] == "01:02:03"
+
+
+def test_binary_column_is_not_dumped_raw() -> None:
+    out = rows_to_tsv(["b"], [(b"\x00\x01\x02\xff",)])
+    assert out.splitlines()[1] == "<binary 4 bytes>"
+
+
+def test_utf8_blob_is_decoded() -> None:
+    out = rows_to_tsv(["b"], [("سلام".encode(),)])
+    assert out.splitlines()[1] == "سلام"
